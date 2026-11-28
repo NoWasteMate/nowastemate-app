@@ -14,6 +14,7 @@ import SwiftUI
 struct AddProductView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var productVM: ProductViewModel
+    @EnvironmentObject var analyticsVM: AnalyticsViewModel
     
     // nil for the manual Add button, set by a barcode scan OR photo classification to fill in the form
     var prefill: Product? = nil
@@ -41,6 +42,7 @@ struct AddProductView: View {
 
     @State private var matchedTypeKey: String?
     @State private var lastResolvedName = ""
+    @State private var productInsight: ProductInsight?
     
     @Environment(\.dismiss) private var dismiss
 
@@ -95,12 +97,13 @@ struct AddProductView: View {
                             .background(Color.white.opacity(0.2))
                             .cornerRadius(12)
 
-                        if let key = matchedTypeKey {
-                            Text("Counts as: \(productVM.productTypeName(for: key))")
-                                .font(.footnote)
-                                .foregroundStyle(.white.opacity(0.8))
-                                .padding(.horizontal, 4)
-                        }
+                        // Hidden for now
+//                        if let key = matchedTypeKey {
+//                            Text("Counts as: \(productVM.productTypeName(for: key))")
+//                                .font(.footnote)
+//                                .foregroundStyle(.white.opacity(0.8))
+//                                .padding(.horizontal, 4)
+//                        }
 
                         ZStack {
                             // Invisible pill that keeps one row of space, so the fields below don't jump
@@ -116,8 +119,13 @@ struct AddProductView: View {
                         }
                         .frame(maxWidth: .infinity)
                     }.padding(8)
-                    
-                    
+
+
+                    if let productInsight {
+                        ProductInsightCard(productInsight: productInsight)
+                            .transition(.opacity)
+                    }
+
                     Text("Quantity of Product")
                         .fontWeight(.bold)
                         .foregroundStyle(.white)
@@ -268,6 +276,7 @@ struct AddProductView: View {
                     .disabled(!isFormValid || productVM.isSavingProduct)
                     .opacity(isFormValid && !productVM.isSavingProduct ? 1 : 0.3)
                 }
+                .animation(.easeInOut, value: productInsight?.insight)
             }
             
         }
@@ -282,6 +291,17 @@ struct AddProductView: View {
             if let prefillType = prefill.productType, !prefillType.isEmpty {
                 matchedTypeKey = prefillType
                 lastResolvedName = trimmedName
+            }
+        }
+        // Runs for typing, picking a suggestion or scanning a barcode
+        .onChange(of: matchedTypeKey) { _, newKey in
+            productInsight = nil
+            guard let user = authVM.user, let newKey else { return }
+
+            analyticsVM.productInsight(for: user, productType: newKey) { insight in
+                // the type changed while waiting so this answer is for the old one
+                guard matchedTypeKey == newKey else { return }
+                productInsight = insight
             }
         }
         // Cancels the previous wait whenever name changes, so only a pause in typing triggers a lookup

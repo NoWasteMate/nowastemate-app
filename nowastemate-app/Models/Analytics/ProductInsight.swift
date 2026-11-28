@@ -29,11 +29,23 @@ enum ProductInsightType: String, Codable {
     var message: String {
         switch self {
         case .greatJob: return "These rarely get thrown out. Keep it up!"
-        case .arrivedDamaged: return "These have often arrived damaged. Check them before saving."
+        case .arrivedDamaged: return "These tend to arrive damaged. Check them before saving."
         case .storedIncorrectly: return "These have often gone off in storage. Try storing them somewhere else this time."
         case .overbought: return "These often get thrown out because there were more than needed. Plan a meal around them."
         case .spoiledEarly: return "These have often gone off early. Use them sooner than you'd expect."
         case .easilyForgotten: return "These often get forgotten. Try using them first."
+        }
+    }
+
+    // Names the Family so it doesn't sound like it was all on the user
+    var familyMessage: String {
+        switch self {
+        case .greatJob: return "Your Family rarely throws these out. Keep it up!"
+        case .arrivedDamaged: return "These tend to arrive damaged. Check them before saving."
+        case .storedIncorrectly: return "Your Family has often had these go off in storage. Try storing them somewhere else this time."
+        case .overbought: return "Your Family often buys more of these than needed. Plan a meal around them."
+        case .spoiledEarly: return "Your Family has often had these go off early. Use them sooner than you'd expect."
+        case .easilyForgotten: return "Your Family often forgets these. Try using them first."
         }
     }
 

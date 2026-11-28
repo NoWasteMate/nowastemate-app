@@ -186,6 +186,20 @@ class AnalyticsViewModel: ObservableObject {
         }
     }
     
+    // Hands the answer straight back since only Add Product needs it
+    func productInsight(for user: User, productType: String, completion: @escaping (ProductInsight?) -> Void) {
+        service.getProductInsight(user: user, productType: productType) { result in
+            switch result {
+            case .success(let insight):
+                completion(insight)
+            case .failure(let error):
+                // Just no card when this fails
+                print(error)
+                completion(nil)
+            }
+        }
+    }
+    
     func familyLeaderboard(for user: User){
         service.getFamilyLeaderboard(user: user) { result in
             switch result {

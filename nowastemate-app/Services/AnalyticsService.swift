@@ -46,6 +46,8 @@ protocol AnalyticsServiceProtocol {
     
     func getWasteRisks(user: User, family: Bool, completionHandler: @escaping (Result<[ProductWasteRisk], Error>) -> Void)
     
+    func getProductInsight(user: User, productType: String, completionHandler: @escaping (Result<ProductInsight, Error>) -> Void)
+    
     func postPickedProduce(user: User, produceItem: ProduceItem, completionHandler: @escaping (Result<ProduceItem, Error>) -> Void)
     
 }
@@ -322,6 +324,56 @@ struct AnalyticsService: AnalyticsServiceProtocol {
                 do {
                     let risks = try JSONDecoder().decode([ProductWasteRisk].self, from: data)
                     DispatchQueue.main.async { completionHandler(.success(risks)) }
+                } catch {
+                    print(error)
+                    DispatchQueue.main.async { completionHandler(.failure(error)) }
+                }
+            }
+            task.resume()
+        }
+    }
+    
+    func getProductInsight(user: User, productType: String, completionHandler: @escaping (Result<ProductInsight, Error>) -> Void) {
+        // No forced refresh since this runs every time a Product Type gets matched as well
+        user.getIDTokenForcingRefresh(false) { idToken, error in
+            if let error = error {
+                print(error)
+                DispatchQueue.main.async { completionHandler(.failure(error)) }
+                return
+            }
+            
+            var components = URLComponents(url: AppConfig.baseUrl.appendingPathComponent("analytics/productInsights"), resolvingAgainstBaseURL: false)
+            components?.queryItems = [URLQueryItem(name: "productType", value: productType)]
+            
+            guard let url = components?.url else {
+                DispatchQueue.main.async { completionHandler(.failure(URLError(.badURL))) }
+                return
+            }
+            
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.addValue("Bearer \(idToken ?? "")", forHTTPHeaderField: "Authorization")
+            
+            let task = URLSession.shared.dataTask(with: request) { data, response, error in
+                guard let data = data, error == nil else {
+                    DispatchQueue.main.async { completionHandler(.failure(error ?? URLError(.badServerResponse))) }
+                    return
+                }
+                
+                let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+                guard statusCode == 200 else {
+                    print("getProductInsight failed: \(statusCode)")
+                    var failure = AnalyticsError.failed
+                    if statusCode == 401 || statusCode == 403 {
+                        failure = .unauthorized
+                    }
+                    DispatchQueue.main.async { completionHandler(.failure(failure)) }
+                    return
+                }
+                
+                do {
+                    let insight = try JSONDecoder().decode(ProductInsight.self, from: data)
+                    DispatchQueue.main.async { completionHandler(.success(insight)) }
                 } catch {
                     print(error)
                     DispatchQueue.main.async { completionHandler(.failure(error)) }

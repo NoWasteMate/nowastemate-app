@@ -148,6 +148,10 @@ struct PreviewAnalyticsService: AnalyticsServiceProtocol {
         completionHandler(.success(ProductWasteRisk.previewSamples))
     }
     
+    func getProductInsight(user: User, productType: String, completionHandler: @escaping (Result<ProductInsight, Error>) -> Void) {
+        completionHandler(.success(ProductInsight(insight: .easilyForgotten, scope: .user)))
+    }
+    
     func postPickedProduce(user: User, produceItem: ProduceItem, completionHandler: @escaping (Result<ProduceItem, Error>) -> Void){
         completionHandler(.success(ProduceItem(predictedProduce: "apple", chosenProduce: "banana")))
     }

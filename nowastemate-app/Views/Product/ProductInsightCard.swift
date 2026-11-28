@@ -26,8 +26,13 @@ struct ProductInsightCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(insight.title)
                             .font(.headline)
-                        Text(insight.message)
-                            .font(.subheadline)
+                        if productInsight.scope == .family {
+                            Text(insight.familyMessage)
+                                .font(.subheadline)
+                        } else {
+                            Text(insight.message)
+                                .font(.subheadline)
+                        }
                     }
                 }
 

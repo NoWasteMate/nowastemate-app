@@ -43,7 +43,7 @@ struct HomeView: View {
 
         let productsNeeded = userScore.productsNeeded
         if productsNeeded > 0 {
-            let noun = productsNeeded == 1 ? "product" : "products"
+            let noun = productsNeeded == 1 ? "item" : "items"
             return "Mark \(productsNeeded) more \(noun) to get your score"
         }
         return userScore.rating?.displayName ?? ""

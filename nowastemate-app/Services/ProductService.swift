@@ -47,6 +47,7 @@ struct ResolvedProductType: Decodable {
 enum ProductOutcomeError: LocalizedError {
     case notFound
     case alreadyMarked
+    case notEnoughLeft
     case unauthorized
     case failed(String)
 
@@ -54,6 +55,7 @@ enum ProductOutcomeError: LocalizedError {
         switch self {
         case .notFound: return "This product could not be found"
         case .alreadyMarked: return "This product was already marked"
+        case .notEnoughLeft: return "There isn't that much left anymore. Your list was refreshed"
         case .unauthorized: return "Please sign in again"
         case .failed(let message): return message
         }
@@ -167,7 +169,7 @@ protocol ProductServiceProtocol {
 //    func deleteProduct(user: User, product: Product, completionHandler: @escaping (Result<[Product], Error>) -> Void)
     func editProduct(user: User, product: Product, completionHandler: @escaping (Result<Void, Error>) -> Void)
     func getBarcodeDetails(user: User, barcode: String, completionHandler: @escaping (Result<Product, Error>) -> Void)
-    func markProductOutcome(user: User, product: Product, outcome: ProductOutcome, wasteReason: WasteReason?, completionHandler: @escaping (Result<Void, Error>) -> Void)
+    func markProductOutcome(user: User, product: Product, outcome: ProductOutcome, wasteReason: WasteReason?, quantity: Int?, completionHandler: @escaping (Result<Int, Error>) -> Void)
     func getWasteDiagnostic(user: User, product: Product, completionHandler: @escaping (Result<WasteReason, Error>) -> Void)
     func getFamilyProducts(user: User, completionHandler: @escaping (Result<[Product], Error>) -> Void)
     func resolveProductType(user: User, name: String, tags: [String]?, completionHandler: @escaping (Result<ResolvedProductType, Error>) -> Void)
@@ -470,7 +472,7 @@ struct ProductService: ProductServiceProtocol {
     
     // marks a product consumed or wasted (soft delete, the backend keeps the document for analytics)
     // same shape as getBarcodeDetails: every path calls the completion on the main queue
-    func markProductOutcome(user: User, product: Product, outcome: ProductOutcome, wasteReason: WasteReason?, completionHandler: @escaping (Result<Void, Error>) -> Void) {
+    func markProductOutcome(user: User, product: Product, outcome: ProductOutcome, wasteReason: WasteReason?, quantity: Int?, completionHandler: @escaping (Result<Int, Error>) -> Void) {
         user.getIDTokenForcingRefresh(true) { idToken, error in
             if let error = error {
                 print(error)
@@ -487,9 +489,7 @@ struct ProductService: ProductServiceProtocol {
             request.addValue("Bearer \(idToken ?? "")", forHTTPHeaderField: "Authorization")
             request.addValue("application/json", forHTTPHeaderField: "Content-Type")
             
-            var body = ["outcome": outcome.rawValue]
-            if let wasteReason { body["wasteReason"] = wasteReason.rawValue }
-            
+            let body = ProductOutcomeUpdate(outcome: outcome, wasteReason: wasteReason, quantity: quantity)
             do {
                 request.httpBody = try JSONEncoder().encode(body)
             } catch {
@@ -513,6 +513,7 @@ struct ProductService: ProductServiceProtocol {
                     case 401, 403: failure = .unauthorized
                     case 404: failure = .notFound
                     case 409: failure = .alreadyMarked
+                    case 422: failure = .notEnoughLeft
                     default:  failure = .failed(detail ?? "Couldn't mark the product, try again")
                     }
                     
@@ -520,7 +521,9 @@ struct ProductService: ProductServiceProtocol {
                     DispatchQueue.main.async { completionHandler(.failure(failure)) }
                     return
                 }
-                DispatchQueue.main.async { completionHandler(.success(())) }
+                // remainingQuantity > 0 means a partial mark, the product stays in the list
+                let remaining = (try? JSONDecoder().decode(ProductOutcomeResult.self, from: data))?.remainingQuantity ?? 0
+                DispatchQueue.main.async { completionHandler(.success(remaining)) }
             }
             task.resume()
         }

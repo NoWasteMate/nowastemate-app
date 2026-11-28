@@ -45,7 +45,7 @@ struct WasteOverviewView: View {
 
     private var productsNeededText: String {
         let productsNeeded = shownScore?.productsNeeded ?? 0
-        let noun = productsNeeded == 1 ? "product" : "products"
+        let noun = productsNeeded == 1 ? "item" : "items"
         return "Mark \(productsNeeded) more \(noun) to get your score"
     }
 

@@ -614,6 +614,11 @@ struct ProductRowView: View {
     @State private var triggerDiagnosticWaste = false
     @State private var wasteDiagnostic = WasteReason.other
     @State private var setManually = false
+    
+    @State private var showQuantitySheet = false
+    @State private var chosenOutcome = ProductOutcome.consumed
+    @State private var amount = 1
+    @State private var amountConfirmed = false
 
     
     private var isMarking: Bool {
@@ -695,7 +700,9 @@ struct ProductRowView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("\(product.name) will be removed from your list.")
+            Text(amount < product.quantity
+                 ? "\(amount) of \(product.quantity) will be removed. \(product.quantity - amount) stay on your list."
+                 : "\(product.name) will be removed from your list.")
         }
         
         .alert("Waste Reason", isPresented: $triggerDiagnosticWaste, actions: {
@@ -723,37 +730,33 @@ struct ProductRowView: View {
                 
             }
         }
+        // onDismiss runs once the sheet has fully closed, so the waste alert can open safely
+        // https://developer.apple.com/documentation/swiftui/view/sheet(ispresented:ondismiss:content:)
+        .sheet(isPresented: $showQuantitySheet, onDismiss: {
+            if amountConfirmed {
+                amountConfirmed = false
+                continueMarking()
+            }
+        }) {
+            MarkProductQuantitySheet(product: product, outcome: chosenOutcome, amount: $amount) {
+                amountConfirmed = true
+                showQuantitySheet = false
+            }
+        }
     }
     
     private var outcomeButton: some View {
         // reference: https://developer.apple.com/documentation/swiftui/menu
         Menu {
-            Button("Consumed", systemImage: "fork.knife") { mark(.consumed) }
+            Button("Consumed", systemImage: "fork.knife") { choose(.consumed) }
             Button("Wasted", systemImage: "trash", role: .destructive) {
                 //https://www.swiftbysundell.com/articles/building-an-async-swiftui-button/
-                //making the call and waiting for the result
-                Task {
-                    if let user = authVM.user {
-                        wasteDiagnostic = await productVM.findWasteDiagnostic(for: user, product: product)
-                    }
-                    
-                    if (wasteDiagnostic == WasteReason.other) {
-                        showWasteReasons = true
-                    } else {
-                        triggerDiagnosticWaste = true
-                    }
-                }
-                
-                
-                
-                
-                
-                
+    
                 //show regular overview of reasons if other is returned from api
-                
-                
+                choose(.wasted)
                  }
-        } label: {
+        }
+        label: {
             ZStack {
                 if isMarking {
                     ProgressView()
@@ -771,9 +774,40 @@ struct ProductRowView: View {
         .buttonStyle(.borderless)
     }
     
+    // Consumed or wasted was picked. More than 1 unit means ask how many first
+    private func choose(_ outcome: ProductOutcome) {
+        chosenOutcome = outcome
+        amount = max(product.quantity, 1)
+        
+        // starts at the whole product; old docs may have quantity 0
+        if product.quantity > 1 {
+            showQuantitySheet = true
+        } else {
+            continueMarking()
+        }
+    }
+    
+    private func continueMarking() {
+        guard chosenOutcome == .wasted else {
+            mark(.consumed); return
+        }
+        
+        Task {
+            if let user = authVM.user {
+                wasteDiagnostic = await productVM.findWasteDiagnostic(for: user, product: product)
+            }
+            // show regular overview of reasons if other is returned from api
+            if wasteDiagnostic == WasteReason.other {
+                showWasteReasons = true
+            } else {
+                triggerDiagnosticWaste = true
+            }
+        }
+    }
+    
     private func mark(_ outcome: ProductOutcome, reason: WasteReason? = nil) {
         guard let user = authVM.user else { return }
-        productVM.markOutcome(for: user, product: product, outcome: outcome, wasteReason: reason)
+        productVM.markOutcome(for: user, product: product, outcome: outcome, wasteReason: reason, quantity: amount)
     }
     
     private func riskColor(_ risk: WasteRisk) -> Color {

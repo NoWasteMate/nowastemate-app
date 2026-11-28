@@ -259,20 +259,12 @@ struct ProductListView: View {
             .fullScreenCover(isPresented: $prepPicture, onDismiss: {
                 
                 //get the classification
-                guard let classifiedProduce: [String] = dataScannerVM.getClassification(img: img)
-                else {
-                    return
-                }
-                if (classifiedProduce) == nil {
-                    return
-                } else {
-                    classifications = classifiedProduce
-                }
-                
+                guard let classifiedProduce: [String] = dataScannerVM.getClassification(img: img) else { return }
+                classifications = classifiedProduce
+                //reset image to prevent edge cases where user cancels and it tried to reclassify
+                img = UIImage()
                 showProduceAlert = true
-
-                
-            }) {
+            }){
                 PhotoCaptureView(selectedImage: $img)
             }
             

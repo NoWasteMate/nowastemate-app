@@ -26,7 +26,7 @@ struct MarkProductQuantitySheet: View {
                     Stepper("\(amount) of \(product.quantity)", value: $amount, in: 1...product.quantity)
                 }
             }
-            .navigationTitle("How many \(outcome.rawValue)?")
+            .navigationTitle("Mark as \(outcome.rawValue)?")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -34,7 +34,7 @@ struct MarkProductQuantitySheet: View {
             }
         }
         // reference: https://developer.apple.com/documentation/swiftui/presentationdetent/medium
-        .presentationDetents([.medium])
+        .presentationDetents([.height(200), .medium])
     }
 }
 

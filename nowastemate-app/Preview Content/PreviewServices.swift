@@ -95,8 +95,8 @@ struct PreviewProductService: ProductServiceProtocol {
                     createdAt: "2026-09-15T00:00:00Z", category: .other)
         ))
     }
-    func markProductOutcome(user: User, product: Product, outcome: ProductOutcome, wasteReason: WasteReason?, completionHandler: @escaping (Result<Void, Error>) -> Void) {
-        completionHandler(.success(()))
+    func markProductOutcome(user: User, product: Product, outcome: ProductOutcome, wasteReason: WasteReason?, quantity: Int?, completionHandler: @escaping (Result<Int, Error>) -> Void) {
+        completionHandler(.success(product.quantity - (quantity ?? product.quantity)))
     }
     func getWasteDiagnostic(user: User, product: Product, completionHandler: @escaping (Result<WasteReason, Error>) -> Void) {}
 

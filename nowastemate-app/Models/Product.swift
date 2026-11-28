@@ -115,7 +115,7 @@ struct Product: Identifiable, Codable {
 // nil fields are left out of the JSON, so no quantity = whole product
 struct ProductOutcomeUpdate: Encodable {
     let outcome: ProductOutcome
-    let wasteREason: WasteReason?
+    let wasteReason: WasteReason?
     let quantity: Int?
 }
 

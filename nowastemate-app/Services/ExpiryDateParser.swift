@@ -172,16 +172,15 @@ enum ExpiryDateParser {
         return labels.filter { $0.0 < location }.max(by: { $0.0 < $1.0 })?.1
     }
     
-    // nil = drop it (more than 10 years away, probably a lot number); +1 within 3 years; -2 if over 30 days old
+    // nil = drop it (more than 10 years away, probably a lot number); +1 if between today and 3 years
     private static func rangeScore(_ date: Date, now: Date, calendar: Calendar) -> Int? {
         guard let tooFar = calendar.date(byAdding: .year, value: 10, to: now),
               let tooOld = calendar.date(byAdding: .year, value: -10, to: now),
               date < tooFar, date > tooOld else { return nil }
-
+        
         let today = calendar.startOfDay(for: now)
-        if date >= today, let limit = calendar.date(byAdding: .year, value: 3, to: today), date <= limit { return 1 }
-        if let monthAgo = calendar.date(byAdding: .day, value: -30, to: today), date < monthAgo { return -2 }
-        return 0
+        let limit = calendar.date(byAdding: .year, value: 3, to: today) ?? today
+        return date >= today && date <= limit ? 1 : 0
     }
     
     // Dates section

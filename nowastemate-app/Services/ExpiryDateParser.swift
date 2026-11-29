@@ -19,9 +19,7 @@ import SwiftUI
 struct ExpiryCandidate: Identifiable, Equatable {
     var id: Date { date }
     let date: Date
-    let matchedText: String
     let score: Int
-    let isAmbiguous: Bool
 }
 
 enum ExpiryDateParser {
@@ -46,10 +44,8 @@ enum ExpiryDateParser {
     private enum Label { case expiry, packagedOn }
     
     private struct Match {
-        let text: String
         let location: Int
         let date: Date
-        let isAmbiguous: Bool
         let yearWasMissing: Bool
     }
 
@@ -80,7 +76,7 @@ enum ExpiryDateParser {
                 if label == .expiry { score += 3 }
                 if label == .packagedOn { score -= 5 }
                 
-                found.append(ExpiryCandidate(date: match.date, matchedText: match.text, score: score, isAmbiguous: match.isAmbiguous))
+                found.append(ExpiryCandidate(date: match.date, score: score))
             }
         }
         
@@ -132,7 +128,7 @@ enum ExpiryDateParser {
         for r in results(isoRegex, in: line) {
             guard let y = int(r, 1, line), let m = int(r, 2, line), let d = int(r, 3, line),
                   let date = makeDate(year: y, month: m, day: d, calendar: calendar) else { continue }
-            result.append(Match(text: group(r, 0, line) ?? "", location: r.range.location, date: date, isAmbiguous: false, yearWasMissing: false))
+            result.append(Match(location: r.range.location, date: date, yearWasMissing: false))
         }
         
         for r in results(monthCodeRegex, in: line) {
@@ -142,7 +138,7 @@ enum ExpiryDateParser {
             let year = int(r, 1, line)
             let date = year.map { makeDate(year: fullYear($0), month: monthIndex + 1, day: day, calendar: calendar) } ?? nextOccurrence(month: monthIndex + 1, day: day, now: now, calendar: calendar)
             guard let date else { continue }
-            result.append(Match(text: group(r, 0, line) ?? "", location: r.range.location,date: date, isAmbiguous: false, yearWasMissing: year == nil))
+            result.append(Match(location: r.range.location,date: date, yearWasMissing: year == nil))
         }
         
         for r in results(numericRegex, in: line) {
@@ -160,7 +156,7 @@ enum ExpiryDateParser {
             }
             for reading in readings {
                 guard let date = makeDate(year: fullYear(y), month: reading.month, day: reading.day, calendar: calendar) else { continue }
-                result.append(Match(text: group(r, 0, line) ?? "", location: r.range.location, date: date, isAmbiguous: readings.count == 2, yearWasMissing: false))
+                result.append(Match(location: r.range.location, date: date, yearWasMissing: false))
             }
         }
 

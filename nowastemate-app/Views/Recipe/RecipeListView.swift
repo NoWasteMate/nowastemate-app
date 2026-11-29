@@ -18,19 +18,14 @@ struct RecipeListView: View {
     var body: some View {
         NavigationStack{
             ZStack{
-                // Gradient Background
-                LinearGradient(
-                    colors: [Color("RecipeListGradientPrimary"), Color("RecipeListGradientSecondary")],
-                    startPoint: .top,
-                    endPoint: .bottom
-                ).ignoresSafeArea()
+                MeshBackground(palette: .recipe)
+                    .ignoresSafeArea()
                 VStack {
 
                     VStack {
                         HStack {
                             Text("My Cookbook")
-                                .font(.largeTitle).bold()
-                                .foregroundColor(.white)
+                                .font(.system(.largeTitle, design: .serif, weight: .bold))
 
                             Spacer()
                         }
@@ -40,8 +35,7 @@ struct RecipeListView: View {
                             TextField("Search Recipes", text: $searchText)
                         }
                         .padding(12)
-                        .background(Color.white.opacity(0.3))
-                        .clipShape(Capsule())
+                        .glassEffect(.regular, in: .capsule)
                     }
                     .padding(20)
 
@@ -49,13 +43,13 @@ struct RecipeListView: View {
                         VStack(alignment: .leading){
                             if !recipeVM.suggestedRecipes.isEmpty {
                                 SubtitleHeader(subtitleText: "Suggested for you")
-                                    .padding(.horizontal, 16)
+                                    .padding(.horizontal, 20)
 
                                 GlassCardCarousel(recipes: recipeVM.suggestedRecipes)
                             }
 
                             SubtitleHeader(subtitleText: "Saved Recipes")
-                                .padding(.horizontal, 16)
+                                .padding(.horizontal, 20)
 
                             GeneratedRecipeList()
                             Spacer()
@@ -136,6 +130,9 @@ struct GlassCardCarousel: View{
             .padding(.vertical) // gives a bit of allowence  on each vertical side of the element to still scroll
         }
         .scrollTargetBehavior(.viewAligned)
+        // The scroll view cut off the glass shadow under the cards and left a straight edge
+        // https://fatbobman.com/en/snippet/preventing-scrollview-content-clipping-in-swiftui/
+        .scrollClipDisabled()
         .safeAreaPadding(.horizontal, 20)
     }
 }
@@ -147,7 +144,6 @@ struct GeneratedRecipeList: View {
         LazyVStack{
             if(!recipeVM.hasLoadedRecipes){
                 ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
                     .padding(48)
             }
             else{
@@ -155,6 +151,8 @@ struct GeneratedRecipeList: View {
                     NavigationLink(destination: RecipeDetailView(recipe: recipe)){
                         ListGlassCard(recipe: recipe)
                     }
+                    // Stops the link tinting the card text blue
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -176,35 +174,34 @@ struct ListGlassCard: View {
             } placeholder: {
                 Image(systemName: icon(for: recipe.category))
                     .font(.title)
-                    .foregroundStyle(.white)
             }
             .frame(width: 64, height: 64)
-            .background(.white.opacity(0.15))
+            .background(.fill.tertiary)
             .clipShape(.rect(cornerRadius: 12))
             VStack(alignment: .leading, spacing: 4){
                 Text(recipe.recipeName)
-                    .font(.headline)
-                    .foregroundStyle(.white)
+                    .font(.system(.headline, design: .serif))
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
                 // Falls back to the count the recipe was generated with
                 Text("Uses \(productVM.ownedIngredientCount(in: recipe.ingredients) ?? recipe.ingredientsUsed) items")
                     .font(.subheadline)
-                    .foregroundStyle(.white)
-                    .italic()
-                HStack(spacing: 12){
-                    Label("\(recipe.cookTime) min", systemImage: "clock")
-                    Label("\(recipe.servings) servings", systemImage: "person.2")
-                    Label(recipe.difficulty.capitalized, systemImage: "chart.bar")
+                    .foregroundStyle(.secondary)
+                // Icons and dot separators both looked busy
+                HStack(spacing: 12) {
+                    Text("\(recipe.cookTime) min")
+                    Text("\(recipe.servings) servings")
+                    Text(recipe.difficulty.capitalized)
                 }
                 .font(.caption)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(.tertiary)
             }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(.clear.interactive().tint(Color("CardColor")), in:.rect(cornerRadius: 20))
-        .padding(.horizontal)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
+        // Same 20 as the title so every edge lines up
+        .padding(.horizontal, 20)
         .padding(.vertical, 4)
     }
 
@@ -231,8 +228,8 @@ struct SuggestedRecipeCard: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             // A background can't change the card's size so the filled image stays inside it
             .background { cardImage }
-            .clipShape(.rect(cornerRadius: 20))
-            .glassEffect(.clear.interactive().tint(Color("CardColor")), in:.rect(cornerRadius: 20))
+            .clipShape(.rect(cornerRadius: 24))
+            .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
     }
 
     private var cardImage: some View {
@@ -248,19 +245,18 @@ struct SuggestedRecipeCard: View {
     private var cardText: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(recipe.recipeName)
-                .font(.headline)
+                .font(.system(.title3, design: .serif, weight: .semibold))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.leading)
                 .lineLimit(2)
             Text("Uses \(recipe.ingredientsUsed) items")
                 .font(.subheadline)
-                .foregroundStyle(.white)
-                .italic()
+                .foregroundStyle(.white.opacity(0.8))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 48)
-        .padding(.bottom, 12)
-        .padding(.horizontal, 12)
+        .padding(.bottom, 16)
+        .padding(.horizontal, 16)
         
         // adds fade to dark so the white text reads over any photo
         .background(LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom))

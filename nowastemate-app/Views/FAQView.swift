@@ -46,7 +46,7 @@ struct FAQView: View {
                     VStack(spacing: 25) {
                         
                         DisclosureGroup("What is NoWasteMate?") {
-                            Text("NoWasteMate was developed with the objective of helping every-day users manage groceries alongside their family, in an effort to reduce food waste")
+                            Text("NoWasteMate was developed with the objective of helping every-day users manage groceries alongside their family, in an effort to reduce food waste.")
                                 .padding()
                             
                         }
@@ -140,6 +140,19 @@ struct FAQView: View {
                             RoundedRectangle(cornerRadius: 10)
                                 .fill(Color.white.opacity(0.2)))
                         .foregroundStyle(Color.baseText)
+                        
+                        DisclosureGroup("How is Produce Guidance sourced?") {
+                            Text("Our guidance is sourced from the Department of Agriculture - USA. Here the FSIS (Food Safety and Inspection Service) provide a dataset with the guidance.")
+                                .padding()
+                            
+                        }
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(Color.white.opacity(0.2)))
+                        .foregroundStyle(Color.baseText)
+                        
 
                     }
                     

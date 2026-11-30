@@ -176,7 +176,7 @@ struct GenerateRecipeSheet: View {
             }
             // Light background behind the list, like an inset grouped list
             .padding(.horizontal, 16)
-            .padding(.vertical, 6)
+            .padding(.vertical, 8)
             .background(.fill.quaternary, in: .rect(cornerRadius: 16))
         }
     }
@@ -244,7 +244,7 @@ struct GenerateRecipeSheet: View {
                     .labelStyle(.iconOnly)
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(Color("RecipeListGradientPrimary"))
-                    .frame(width: 30, height: 30)
+                    .frame(width: 32, height: 32)
                     .background(.fill.tertiary, in: .circle)
                     .contentShape(.circle)
                     .buttonStyle(.plain)
@@ -257,7 +257,7 @@ struct GenerateRecipeSheet: View {
                     Spacer()
                     mealPicker
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Difficulty")
@@ -267,7 +267,7 @@ struct GenerateRecipeSheet: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                .padding(.vertical, 10)
+                .padding(.vertical, 12)
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
@@ -279,7 +279,7 @@ struct GenerateRecipeSheet: View {
                     Slider(value: $maxTotalTime, in: 10...120, step: 5)
                         .tint(Color("RecipeListGradientPrimary"))
                 }
-                .padding(.vertical, 10)
+                .padding(.vertical, 12)
 
                 HStack {
                     Text("Servings")
@@ -287,11 +287,11 @@ struct GenerateRecipeSheet: View {
                     Stepper("\(servings)", value: $servings, in: 1...8)
                         .fixedSize()
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
 
                 Toggle("Use expiring items first", isOn: $prioritiseExpiring)
                     .tint(Color("RecipeListGradientPrimary"))
-                    .padding(.vertical, 10)
+                    .padding(.vertical, 12)
             }
         }
         .padding(20)
@@ -403,7 +403,7 @@ private struct CategoryHeader: View {
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
         }
-        .padding(.bottom, 6)
+        .padding(.bottom, 8)
     }
 }
 
@@ -429,7 +429,7 @@ private struct SelectableProductRow: View {
                 }
                 Spacer()
             }
-            .padding(.vertical, 10)
+            .padding(.vertical, 12)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

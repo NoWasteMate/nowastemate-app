@@ -297,7 +297,7 @@ private struct FeedbackProductList: View {
         }
         // Light background behind the list, like an inset grouped list
         .padding(.horizontal, 16)
-        .padding(.vertical, 6)
+        .padding(.vertical, 8)
         .background(.fill.quaternary, in: .rect(cornerRadius: 16))
     }
 
@@ -326,7 +326,7 @@ private struct CategoryHeader: View {
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
         }
-        .padding(.bottom, 6)
+        .padding(.bottom, 8)
     }
 }
 
@@ -368,7 +368,7 @@ private struct FeedbackProductRow: View {
                 }
                 Spacer()
             }
-            .padding(.vertical, 10)
+            .padding(.vertical, 12)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

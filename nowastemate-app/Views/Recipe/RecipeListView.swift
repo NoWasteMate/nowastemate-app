@@ -18,19 +18,14 @@ struct RecipeListView: View {
     var body: some View {
         NavigationStack{
             ZStack{
-                // Gradient Background
-                LinearGradient(
-                    colors: [Color("RecipeListGradientPrimary"), Color("RecipeListGradientSecondary")],
-                    startPoint: .top,
-                    endPoint: .bottom
-                ).ignoresSafeArea()
+                MeshBackground(palette: .recipe)
+                    .ignoresSafeArea()
                 VStack {
 
                     VStack {
                         HStack {
                             Text("My Cookbook")
-                                .font(.largeTitle).bold()
-                                .foregroundColor(.white)
+                                .font(.system(.largeTitle, design: .serif, weight: .bold))
 
                             Spacer()
                         }
@@ -40,8 +35,7 @@ struct RecipeListView: View {
                             TextField("Search Recipes", text: $searchText)
                         }
                         .padding(12)
-                        .background(Color.white.opacity(0.3))
-                        .clipShape(Capsule())
+                        .glassEffect(.regular, in: .capsule)
                     }
                     .padding(20)
 
@@ -49,13 +43,13 @@ struct RecipeListView: View {
                         VStack(alignment: .leading){
                             if !recipeVM.suggestedRecipes.isEmpty {
                                 SubtitleHeader(subtitleText: "Suggested for you")
-                                    .padding(.horizontal, 16)
+                                    .padding(.horizontal, 20)
 
                                 GlassCardCarousel(recipes: recipeVM.suggestedRecipes)
                             }
 
                             SubtitleHeader(subtitleText: "Saved Recipes")
-                                .padding(.horizontal, 16)
+                                .padding(.horizontal, 20)
 
                             GeneratedRecipeList()
                             Spacer()
@@ -88,8 +82,7 @@ struct RecipeListView: View {
 }
 
 
-// Plain glass to match the tab bar below it
-// https://developer.apple.com/documentation/swiftui/primitivebuttonstyle/glass
+// Glass to match the tab bar below it
 struct GenerateRecipeButton: View {
     let isLoading: Bool
     let action: () -> Void
@@ -107,10 +100,12 @@ struct GenerateRecipeButton: View {
                 }
             }
             .frame(width: 28, height: 28) // Same size in both states so the button doesn't resize
+            .padding(12)
+            // Dark tint so it doesn't wash out over the photos scrolling under it
+            // Glass button style only takes a tint from iOS 26.1 so the effect goes on directly
+            .glassEffect(.regular.tint(.black.opacity(0.5)).interactive(), in: .circle)
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .controlSize(.large)
+        .buttonStyle(.plain)
         .disabled(isLoading)
     }
 }
@@ -136,27 +131,37 @@ struct GlassCardCarousel: View{
             .padding(.vertical) // gives a bit of allowence  on each vertical side of the element to still scroll
         }
         .scrollTargetBehavior(.viewAligned)
+        // The scroll view cut off the glass shadow under the cards and left a straight edge
+        // https://fatbobman.com/en/snippet/preventing-scrollview-content-clipping-in-swiftui/
+        .scrollClipDisabled()
         .safeAreaPadding(.horizontal, 20)
     }
 }
 
 struct GeneratedRecipeList: View {
     @EnvironmentObject var recipeVM: RecipeViewModel
+
+    private let gridSpacing: CGFloat = 12
+
     var body: some View {
-        // Using Lazy Stack for better performance. Glass views should be created as they come because the visual is quite taxing on the system
-        LazyVStack{
-            if(!recipeVM.hasLoadedRecipes){
-                ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                    .padding(48)
-            }
-            else{
+        if !recipeVM.hasLoadedRecipes {
+            ProgressView()
+                .padding(48)
+        } else {
+            // Two columns so more recipes fit on screen and the photos do the talking
+            // Lazy so the glass cards are only made as they scroll in. glass is heavy on the system.
+            // https://www.hackingwithswift.com/quick-start/swiftui/how-to-position-views-in-a-grid-using-lazyvgrid-and-lazyhgrid
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: gridSpacing), GridItem(.flexible(), spacing: gridSpacing)], spacing: gridSpacing) {
                 ForEach(recipeVM.recipes) { recipe in
                     NavigationLink(destination: RecipeDetailView(recipe: recipe)){
                         ListGlassCard(recipe: recipe)
                     }
+                    // Stops the link tinting the card text blue
+                    .buttonStyle(.plain)
                 }
             }
+            // Same 20 as the title so every edge lines up
+            .padding(.horizontal, 20)
         }
     }
 }
@@ -164,9 +169,14 @@ struct GeneratedRecipeList: View {
 struct ListGlassCard: View {
     let recipe: Recipe
     @EnvironmentObject var productVM: ProductViewModel
-    
+
+    private let imageHeight: CGFloat = 112
+
     var body: some View {
-        HStack(alignment: .center, spacing: 12){
+        // Falls back to the count the recipe was generated with
+        let ownedCount = productVM.ownedIngredientCount(in: recipe.ingredients) ?? recipe.ingredientsUsed
+
+        VStack(alignment: .leading, spacing: 0) {
             // Category icon until the image loads or when there isn't one
             // https://www.hackingwithswift.com/quick-start/swiftui/how-to-load-a-remote-image-from-a-url
             AsyncImage(url: recipe.imageUrl) { image in
@@ -176,36 +186,59 @@ struct ListGlassCard: View {
             } placeholder: {
                 Image(systemName: icon(for: recipe.category))
                     .font(.title)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.fill.tertiary)
             }
-            .frame(width: 64, height: 64)
-            .background(.white.opacity(0.15))
-            .clipShape(.rect(cornerRadius: 12))
-            VStack(alignment: .leading, spacing: 4){
+            .frame(maxWidth: .infinity)
+            .frame(height: imageHeight)
+            .clipped()
+
+            VStack(alignment: .leading, spacing: 8) {
+                // Keeps two lines of room so short names don't make shorter cards
                 Text(recipe.recipeName)
-                    .font(.headline)
-                    .foregroundStyle(.white)
+                    .font(.system(.headline, design: .serif, weight: .medium))
                     .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-                // Falls back to the count the recipe was generated with
-                Text("Uses \(productVM.ownedIngredientCount(in: recipe.ingredients) ?? recipe.ingredientsUsed) items")
-                    .font(.subheadline)
-                    .foregroundStyle(.white)
-                    .italic()
-                HStack(spacing: 12){
-                    Label("\(recipe.cookTime) min", systemImage: "clock")
-                    Label("\(recipe.servings) servings", systemImage: "person.2")
-                    Label(recipe.difficulty.capitalized, systemImage: "chart.bar")
+                    .lineLimit(2, reservesSpace: true)
+
+                Spacer(minLength: 0)
+
+                // Just time and items so the narrow card doesn't get crowded
+                HStack(spacing: 12) {
+                    // Prep counts too when deciding what to cook tonight
+                    HStack(spacing: 4) {
+                        Image(systemName: "timer")
+                        Text("\(recipe.prepTime + recipe.cookTime) min")
+                    }
+                    .fixedSize()
+
+                    // Icon and number set apart since the Label squeezed the number out in the narrow row during testing.
+                    // Dimmer at 0 since there's nothing on hand to use
+                    if ownedCount > 0 {
+                        HStack(spacing: 4) {
+                            Image(systemName: "checklist")
+                            Text("\(ownedCount)")
+                        }
+                        .fixedSize()
+                    } else {
+                        HStack(spacing: 4) {
+                            Image(systemName: "checklist")
+                            Text("0")
+                        }
+                        .foregroundStyle(.tertiary)
+                        .fixedSize()
+                    }
                 }
+                .lineLimit(1)
                 .font(.caption)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(.secondary)
             }
+            .padding(12)
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(.clear.interactive().tint(Color("CardColor")), in:.rect(cornerRadius: 20))
-        .padding(.horizontal)
-        .padding(.vertical, 4)
+        // Stretches to the tallest card in the row so both line up
+        .frame(maxHeight: .infinity, alignment: .top)
+        .clipShape(.rect(cornerRadius: 24))
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
     }
 
     private func icon(for category: RecipeCategory?) -> String {
@@ -231,8 +264,8 @@ struct SuggestedRecipeCard: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             // A background can't change the card's size so the filled image stays inside it
             .background { cardImage }
-            .clipShape(.rect(cornerRadius: 20))
-            .glassEffect(.clear.interactive().tint(Color("CardColor")), in:.rect(cornerRadius: 20))
+            .clipShape(.rect(cornerRadius: 24))
+            .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
     }
 
     private var cardImage: some View {
@@ -248,22 +281,23 @@ struct SuggestedRecipeCard: View {
     private var cardText: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(recipe.recipeName)
-                .font(.headline)
+                .font(.system(.title3, design: .serif, weight: .semibold))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.leading)
                 .lineLimit(2)
-            Text("Uses \(recipe.ingredientsUsed) items")
+            // Super helpful resource for these types of grammar scenarios. Inflect true checks if it needs to pluralize the statement based on how many items. (1 item) vs (2 items)
+            // https://developer.apple.com/videos/play/wwdc2021/10109/
+            Text("Uses ^[\(recipe.ingredientsUsed) item](inflect: true)")
                 .font(.subheadline)
-                .foregroundStyle(.white)
-                .italic()
+                .foregroundStyle(.white.opacity(0.8))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 48)
-        .padding(.bottom, 12)
-        .padding(.horizontal, 12)
+        .padding(.bottom, 16)
+        .padding(.horizontal, 16)
         
         // adds fade to dark so the white text reads over any photo
-        .background(LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom))
+        .background(LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .top, endPoint: .bottom))
     }
 }
 

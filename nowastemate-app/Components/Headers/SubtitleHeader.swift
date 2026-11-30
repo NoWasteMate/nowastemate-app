@@ -11,8 +11,7 @@ struct SubtitleHeader: View {
     let subtitleText: String
     var body: some View {
         Text(subtitleText)
-            .font(.title.bold())
-            .foregroundStyle(.white)
+            .font(.title2.bold())
     
     }
 }

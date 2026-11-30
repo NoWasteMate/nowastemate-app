@@ -24,14 +24,15 @@ struct RecipeDetailView: View {
     var body: some View {
     
         ZStack {
-            backgroundGradient.ignoresSafeArea()
+            MeshBackground(palette: .recipe)
+                .ignoresSafeArea()
             ScrollView(){
                 VStack(spacing: 0) {
                     // Older recipes and failed image calls have no imageUrl
                     if let imageUrl = recipe.imageUrl {
                         // Same 3:4 as the generated image so the header doesn't jump when it loads
                         // https://sarunw.com/posts/how-to-resize-swiftui-image-and-keep-aspect-ratio/
-                        Color.white.opacity(0.15)
+                        Color.secondary.opacity(0.15)
                             .aspectRatio(3 / 4, contentMode: .fit)
                             .overlay {
                                 AsyncImage(url: imageUrl) { image in
@@ -58,7 +59,7 @@ struct RecipeDetailView: View {
                     VStack(alignment: .leading, spacing: 20) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(recipe.recipeName)
-                                .font(.largeTitle)
+                                .font(.system(.largeTitle, design: .serif))
                             Text(recipe.description)
                                 .font(.title3)
                         }
@@ -71,9 +72,9 @@ struct RecipeDetailView: View {
                         }
                         .padding(.vertical, 12)
                         .frame(maxWidth: .infinity)
-                        .glassEffect(.clear.interactive(false), in: .rect(cornerRadius: 16))
+                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
 
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 8) {
                             // https://www.hackingwithswift.com/forums/swiftui/accessing-the-index-in-foreach/1334
                             // Accessing indicies in for each (there is no id for ingredients)
                             ForEach(recipe.ingredients.indices, id: \.self) { index in
@@ -110,10 +111,10 @@ struct RecipeDetailView: View {
                     // Covers the photo as the parallax pushes it down behind the recipe
                     .background {
                         if recipe.imageUrl != nil {
-                            backgroundGradient
+                            Color("RecipeBackground")
                         }
                     }
-                }.foregroundStyle(.white)
+                }
             }
             .scrollIndicators(.hidden)
             // Photo goes under the status bar and navigation buttons
@@ -171,14 +172,6 @@ struct RecipeDetailView: View {
         }
     }
 
-    private var backgroundGradient: some View {
-        LinearGradient(
-            colors: [Color("RecipeListGradientPrimary"), Color("RecipeListGradientSecondary")],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-    }
-
     private func icon(for availability: IngredientAvailability) -> String {
         switch availability {
         case .owned: return "checkmark.circle.fill"
@@ -190,8 +183,8 @@ struct RecipeDetailView: View {
     private func iconColour(for availability: IngredientAvailability) -> Color {
         switch availability {
         case .owned: return .green
-        case .missing: return .white.opacity(0.6)
-        case .unknown: return .white.opacity(0.35)
+        case .missing: return .secondary
+        case .unknown: return .secondary.opacity(0.6)
         }
     }
 }
@@ -239,7 +232,7 @@ private struct StepCardView: View {
         .padding()
         // Done steps fade back so the next one stands out
         .opacity(isDone ? 0.4 : 1)
-        .glassEffect(.clear, in: .rect(cornerRadius: 16))
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
         .onTapGesture {
             isDone.toggle()
         }

@@ -30,6 +30,7 @@ struct MeshBackground: View {
 
 enum MeshPalette {
     case recipe
+    case product
 
     // Asset colours so light mode stays softer than dark mode
     var colors: [Color] {
@@ -38,6 +39,17 @@ enum MeshPalette {
             let base = Color("RecipeBackground")
             let glow = Color("RecipeGlow")
             let fadedGlow = Color("RecipeGlowFaded")
+            return [
+                base, glow, base,
+                base, fadedGlow, base,
+                base, base, base
+            ]
+            
+        case .product:
+            let base =
+                Color("ProductBackground")
+            let glow = Color("ProductGlow")
+            let fadedGlow = Color("ProductGlowFaded")
             return [
                 base, glow, base,
                 base, fadedGlow, base,

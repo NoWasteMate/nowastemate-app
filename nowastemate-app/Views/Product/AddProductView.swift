@@ -56,11 +56,8 @@ struct AddProductView: View {
     
     var body: some View {
         ZStack {
-            LinearGradient(colors: [
-                Color("ProductListGradientPrimary"),
-                Color("ProductListGradientSecondary")
-            ], startPoint: .top, endPoint: .bottom)
-            .ignoresSafeArea()
+            MeshBackground(palette: .product)
+                .ignoresSafeArea()
 
             ScrollView {
                 VStack(spacing: 20) {

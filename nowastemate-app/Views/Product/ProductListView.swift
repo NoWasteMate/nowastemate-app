@@ -98,11 +98,8 @@ struct ProductListView: View {
         NavigationStack{
             //Background Gradient
             ZStack {
-                LinearGradient(colors: [
-                    Color("ProductListGradientPrimary"),
-                    Color("ProductListGradientSecondary")
-                ], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
+                MeshBackground(palette: .product)
+                    .ignoresSafeArea()
                 
                 Spacer()
                 

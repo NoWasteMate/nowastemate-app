@@ -48,11 +48,8 @@ struct EditProductView: View {
     // going to take the AddProductView code and see if it works
     var body: some View {
         ZStack {
-            LinearGradient(colors: [
-                Color("EditProductGradientPrimary"),
-                Color("EditProductGradientSecondary")
-            ], startPoint: .top, endPoint: .bottom)
-            .ignoresSafeArea()
+            MeshBackground(palette: .product)
+                .ignoresSafeArea()
             
             ScrollView {
                 VStack(spacing: 20) {

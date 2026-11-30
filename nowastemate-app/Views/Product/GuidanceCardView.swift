@@ -11,6 +11,8 @@ struct GuidanceCardView: View {
     
     var productType: ProductType
     
+    @State private var showGuidance: Bool = false
+    
     var body: some View {
         
         VStack (alignment: .leading ,spacing: 20){
@@ -24,48 +26,64 @@ struct GuidanceCardView: View {
                 Text("Storage Guidance")
                     .font(.headline)
                     .foregroundStyle(Color.baseText)
-            }
-            
-            Divider()
-            
-            
-            VStack (alignment: .leading, spacing: 8) {
-                if (productType.pantryGuidance != nil) {
-                    Text("Pantry: \(productType.pantryGuidance ?? "No Guidance Available")")
-                        .font(.subheadline).bold()
+                
+                Spacer()
+                
+                Button {
+                    //flip the state each time it is pressed
+                    showGuidance.toggle()
+                }
+                label: {
+                    Image(systemName: showGuidance ? "arrow.down" : "arrow.right")
+                        .font(.subheadline)
                         .foregroundStyle(Color.baseText)
-                    if (productType.pantryTips != nil) {
-                        Text("Tip: \(productType.pantryTips ?? "No Tip available")")
-                            .font(.footnote)
-                            .foregroundStyle(Color.baseText)
-                    }
-                    
-                } else {
-                    Text("Pantry: No Data")
-                        .font(.subheadline).bold()
-                        .foregroundStyle(Color.baseText)
+                        .frame(width: 36)
                 }
             }
             
-            VStack (alignment: .leading, spacing: 8) {
+            //show content once they click the icon
+            if (showGuidance){
+
+                Divider()
                 
-                if (productType.fridgeGuidance != nil) {
-                    Text("Fridge: \(productType.fridgeGuidance ?? "No Guidance Available")")
-                        .font(.subheadline).bold()
-                        .foregroundStyle(Color.baseText)
+                VStack (alignment: .leading, spacing: 8) {
+                    if (productType.pantryGuidance != nil) {
+                        Text("Pantry: \(productType.pantryGuidance ?? "No Guidance Available")")
+                            .font(.subheadline).bold()
+                            .foregroundStyle(Color.baseText)
+                        if (productType.pantryTips != nil) {
+                            Text("Tip: \(productType.pantryTips ?? "No Tip available")")
+                                .font(.footnote)
+                                .foregroundStyle(Color.baseText)
+                        }
+                        
+                    } else {
+                        Text("Pantry: No Data")
+                            .font(.subheadline).bold()
+                            .foregroundStyle(Color.baseText)
+                    }
+                }
+                
+                VStack (alignment: .leading, spacing: 8) {
                     
-                    if (productType.fridgeTips != nil) {
-                        Text("Tip: \(productType.fridgeTips ?? "No Tip available")")
-                            .font(.footnote)
+                    if (productType.fridgeGuidance != nil) {
+                        Text("Fridge: \(productType.fridgeGuidance ?? "No Guidance Available")")
+                            .font(.subheadline).bold()
+                            .foregroundStyle(Color.baseText)
+                        
+                        if (productType.fridgeTips != nil) {
+                            Text("Tip: \(productType.fridgeTips ?? "No Tip available")")
+                                .font(.footnote)
+                                .foregroundStyle(Color.baseText)
+                        }
+                        
+                    } else {
+                        Text("Fridge: No Data")
+                            .font(.subheadline).bold()
                             .foregroundStyle(Color.baseText)
                     }
                     
-                } else {
-                    Text("Fridge: No Data")
-                        .font(.subheadline).bold()
-                        .foregroundStyle(Color.baseText)
                 }
-                
             }
         }
         //using same design as ProductInsightCard to ensure we match

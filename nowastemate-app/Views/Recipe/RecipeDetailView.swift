@@ -74,7 +74,7 @@ struct RecipeDetailView: View {
                         .frame(maxWidth: .infinity)
                         .glassEffect(.regular, in: .rect(cornerRadius: 24))
 
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 8) {
                             // https://www.hackingwithswift.com/forums/swiftui/accessing-the-index-in-foreach/1334
                             // Accessing indicies in for each (there is no id for ingredients)
                             ForEach(recipe.ingredients.indices, id: \.self) { index in

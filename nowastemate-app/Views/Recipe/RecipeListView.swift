@@ -82,8 +82,7 @@ struct RecipeListView: View {
 }
 
 
-// Plain glass to match the tab bar below it
-// https://developer.apple.com/documentation/swiftui/primitivebuttonstyle/glass
+// Glass to match the tab bar below it
 struct GenerateRecipeButton: View {
     let isLoading: Bool
     let action: () -> Void
@@ -101,10 +100,12 @@ struct GenerateRecipeButton: View {
                 }
             }
             .frame(width: 28, height: 28) // Same size in both states so the button doesn't resize
+            .padding(12)
+            // Dark tint so it doesn't wash out over the photos scrolling under it
+            // Glass button style only takes a tint from iOS 26.1 so the effect goes on directly
+            .glassEffect(.regular.tint(.black.opacity(0.5)).interactive(), in: .circle)
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .controlSize(.large)
+        .buttonStyle(.plain)
         .disabled(isLoading)
     }
 }
@@ -196,7 +197,7 @@ struct ListGlassCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 // Keeps two lines of room so short names don't make shorter cards
                 Text(recipe.recipeName)
-                    .font(.system(.headline, design: .serif, weight: .bold))
+                    .font(.system(.headline, design: .serif, weight: .medium))
                     .multilineTextAlignment(.leading)
                     .lineLimit(2, reservesSpace: true)
 
@@ -229,7 +230,7 @@ struct ListGlassCard: View {
                     }
                 }
                 .lineLimit(1)
-                .font(.caption.weight(.medium))
+                .font(.caption)
                 .foregroundStyle(.secondary)
             }
             .padding(12)
@@ -296,7 +297,7 @@ struct SuggestedRecipeCard: View {
         .padding(.horizontal, 16)
         
         // adds fade to dark so the white text reads over any photo
-        .background(LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom))
+        .background(LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .top, endPoint: .bottom))
     }
 }
 

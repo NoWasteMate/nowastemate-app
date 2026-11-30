@@ -8,11 +8,75 @@
 import SwiftUI
 
 struct GuidanceCardView: View {
+    
+    var productType: ProductType
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
+        
+        VStack (alignment: .leading ,spacing: 20){
+            HStack (spacing: 8){
+                Image(systemName: "leaf")
+                    .font(.title)
+                    .foregroundStyle(Color.baseText)
+                    .frame(width: 36)
+                
+                
+                Text("Storage Guidance")
+                    .font(.headline)
+                    .foregroundStyle(Color.baseText)
+            }
+            
+            Divider()
+            
+            
+            VStack (alignment: .leading, spacing: 8) {
+                if (productType.pantryGuidance != nil) {
+                    Text("Pantry: \(productType.pantryGuidance ?? "No Guidance Available")")
+                        .font(.subheadline).bold()
+                        .foregroundStyle(Color.baseText)
+                    if (productType.pantryTips != nil) {
+                        Text("Tip: \(productType.pantryTips ?? "No Tip available")")
+                            .font(.footnote)
+                            .foregroundStyle(Color.baseText)
+                    }
+                    
+                } else {
+                    Text("Pantry: No Data")
+                        .font(.subheadline).bold()
+                        .foregroundStyle(Color.baseText)
+                }
+            }
+            
+            VStack (alignment: .leading, spacing: 8) {
+                
+                if (productType.fridgeGuidance != nil) {
+                    Text("Fridge: \(productType.fridgeGuidance ?? "No Guidance Available")")
+                        .font(.subheadline).bold()
+                        .foregroundStyle(Color.baseText)
+                    
+                    if (productType.fridgeTips != nil) {
+                        Text("Tip: \(productType.fridgeTips ?? "No Tip available")")
+                            .font(.footnote)
+                            .foregroundStyle(Color.baseText)
+                    }
+                    
+                } else {
+                    Text("Fridge: No Data")
+                        .font(.subheadline).bold()
+                        .foregroundStyle(Color.baseText)
+                }
+                
+            }
+        }
+        //using same design as ProductInsightCard to ensure we match
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .padding(.horizontal, 24)
+        }
+    
 }
 
 #Preview {
-    GuidanceCardView()
+    GuidanceCardView(productType: ProductType(key: "Apple", name: "Apple", synonyms: ["Apple"], parents: ["Apple"], category: .produce, pantryGuidance: "2 Days", fridgeGuidance: "2 Weeks", pantryTips: "Keep Cool", fridgeTips: "Do not let fridge get too cold"))
 }

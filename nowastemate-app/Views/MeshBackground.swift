@@ -24,10 +24,6 @@ struct MeshBackground: View {
                 [0, 0.5 + driftY], [0.5 + driftX, 0.5 + driftY], [1, 0.5 - driftY],
                 [0, 1], [0.5 - driftX, 1], [1, 1]
             ], colors: palette.colors)
-            
-            // Opaque stops the blurred edges fading dark
-            // https://stackoverflow.com/a/75145922
-            .blur(radius: 30, opaque: true)
         }
     }
 }

@@ -139,14 +139,18 @@ struct GlassCardCarousel: View{
 
 struct GeneratedRecipeList: View {
     @EnvironmentObject var recipeVM: RecipeViewModel
+
+    private let gridSpacing: CGFloat = 12
+
     var body: some View {
-        // Using Lazy Stack for better performance. Glass views should be created as they come because the visual is quite taxing on the system
-        LazyVStack{
-            if(!recipeVM.hasLoadedRecipes){
-                ProgressView()
-                    .padding(48)
-            }
-            else{
+        if !recipeVM.hasLoadedRecipes {
+            ProgressView()
+                .padding(48)
+        } else {
+            // Two columns so more recipes fit on screen and the photos do the talking
+            // Lazy so the glass cards are only made as they scroll in. glass is heavy on the system.
+            // https://www.hackingwithswift.com/quick-start/swiftui/how-to-position-views-in-a-grid-using-lazyvgrid-and-lazyhgrid
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: gridSpacing), GridItem(.flexible(), spacing: gridSpacing)], spacing: gridSpacing) {
                 ForEach(recipeVM.recipes) { recipe in
                     NavigationLink(destination: RecipeDetailView(recipe: recipe)){
                         ListGlassCard(recipe: recipe)
@@ -155,6 +159,8 @@ struct GeneratedRecipeList: View {
                     .buttonStyle(.plain)
                 }
             }
+            // Same 20 as the title so every edge lines up
+            .padding(.horizontal, 20)
         }
     }
 }
@@ -162,9 +168,14 @@ struct GeneratedRecipeList: View {
 struct ListGlassCard: View {
     let recipe: Recipe
     @EnvironmentObject var productVM: ProductViewModel
-    
+
+    private let imageHeight: CGFloat = 112
+
     var body: some View {
-        HStack(alignment: .center, spacing: 12){
+        // Falls back to the count the recipe was generated with
+        let ownedCount = productVM.ownedIngredientCount(in: recipe.ingredients) ?? recipe.ingredientsUsed
+
+        VStack(alignment: .leading, spacing: 0) {
             // Category icon until the image loads or when there isn't one
             // https://www.hackingwithswift.com/quick-start/swiftui/how-to-load-a-remote-image-from-a-url
             AsyncImage(url: recipe.imageUrl) { image in
@@ -174,35 +185,59 @@ struct ListGlassCard: View {
             } placeholder: {
                 Image(systemName: icon(for: recipe.category))
                     .font(.title)
-            }
-            .frame(width: 64, height: 64)
-            .background(.fill.tertiary)
-            .clipShape(.rect(cornerRadius: 12))
-            VStack(alignment: .leading, spacing: 4){
-                Text(recipe.recipeName)
-                    .font(.system(.headline, design: .serif))
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-                // Falls back to the count the recipe was generated with
-                Text("Uses \(productVM.ownedIngredientCount(in: recipe.ingredients) ?? recipe.ingredientsUsed) items")
-                    .font(.subheadline)
                     .foregroundStyle(.secondary)
-                // Icons and dot separators both looked busy
-                HStack(spacing: 12) {
-                    Text("\(recipe.cookTime) min")
-                    Text("\(recipe.servings) servings")
-                    Text(recipe.difficulty.capitalized)
-                }
-                .font(.caption)
-                .foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.fill.tertiary)
             }
+            .frame(maxWidth: .infinity)
+            .frame(height: imageHeight)
+            .clipped()
+
+            VStack(alignment: .leading, spacing: 8) {
+                // Keeps two lines of room so short names don't make shorter cards
+                Text(recipe.recipeName)
+                    .font(.system(.headline, design: .serif, weight: .bold))
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2, reservesSpace: true)
+
+                Spacer(minLength: 0)
+
+                // Just time and items so the narrow card doesn't get crowded
+                HStack(spacing: 12) {
+                    // Prep counts too when deciding what to cook tonight
+                    HStack(spacing: 4) {
+                        Image(systemName: "timer")
+                        Text("\(recipe.prepTime + recipe.cookTime) min")
+                    }
+                    .fixedSize()
+
+                    // Icon and number set apart since the Label squeezed the number out in the narrow row during testing.
+                    // Dimmer at 0 since there's nothing on hand to use
+                    if ownedCount > 0 {
+                        HStack(spacing: 4) {
+                            Image(systemName: "checklist")
+                            Text("\(ownedCount)")
+                        }
+                        .fixedSize()
+                    } else {
+                        HStack(spacing: 4) {
+                            Image(systemName: "checklist")
+                            Text("0")
+                        }
+                        .foregroundStyle(.tertiary)
+                        .fixedSize()
+                    }
+                }
+                .lineLimit(1)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
+            }
+            .padding(12)
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // Stretches to the tallest card in the row so both line up
+        .frame(maxHeight: .infinity, alignment: .top)
+        .clipShape(.rect(cornerRadius: 24))
         .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
-        // Same 20 as the title so every edge lines up
-        .padding(.horizontal, 20)
-        .padding(.vertical, 4)
     }
 
     private func icon(for category: RecipeCategory?) -> String {
@@ -249,7 +284,9 @@ struct SuggestedRecipeCard: View {
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.leading)
                 .lineLimit(2)
-            Text("Uses \(recipe.ingredientsUsed) items")
+            // Super helpful resource for these types of grammar scenarios. Inflect true checks if it needs to pluralize the statement based on how many items. (1 item) vs (2 items)
+            // https://developer.apple.com/videos/play/wwdc2021/10109/
+            Text("Uses ^[\(recipe.ingredientsUsed) item](inflect: true)")
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.8))
         }

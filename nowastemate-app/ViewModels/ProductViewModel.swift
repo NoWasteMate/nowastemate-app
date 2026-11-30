@@ -257,6 +257,16 @@ class ProductViewModel: ObservableObject {
         }
         return key.capitalized
     }
+    //same as above, but instead return the whole product type so we can show the guidance
+    func findProductType(for key: String) -> ProductType? {
+        print("this ran")
+        if let match = productTypes.first(where: { $0.key == key }) {
+            print("successfully ran")
+            print(match)
+            return match
+        }
+        return nil
+    }
 
     func resolveProductType(for user: User, name: String, tags: [String]? = nil, completion: @escaping (String?) -> Void) {
         service.resolveProductType(user: user, name: name, tags: tags) { result in

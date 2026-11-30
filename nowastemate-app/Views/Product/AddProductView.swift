@@ -125,6 +125,13 @@ struct AddProductView: View {
                         ProductInsightCard(productInsight: productInsight)
                             .transition(.opacity)
                     }
+                    //run check to get the product type
+                    if let productTypeCard = productVM.findProductType(for: matchedTypeKey ?? "") {
+                        //check the object found and only generate the view if guidance exists, since this is only produce scoped
+                        if (productTypeCard.pantryGuidance != nil || productTypeCard.fridgeGuidance != nil){
+                            GuidanceCardView(productType: productTypeCard)
+                        }
+                    }
 
                     Text("Quantity of Product")
                         .fontWeight(.bold)
@@ -303,6 +310,9 @@ struct AddProductView: View {
                 guard matchedTypeKey == newKey else { return }
                 productInsight = insight
             }
+            
+            
+            
         }
         // Cancels the previous wait whenever name changes, so only a pause in typing triggers a lookup
         // https://tanaschita.com/swiftui-responsive-race-free-debounce-search/

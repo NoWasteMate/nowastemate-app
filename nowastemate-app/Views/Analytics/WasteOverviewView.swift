@@ -19,6 +19,9 @@ struct WasteOverviewView: View {
     private let sectionSpacing: CGFloat = 28
     // Without a minimum height the trend chart collapses inside the ScrollView
     private let trendMinHeight: CGFloat = 440
+    // Same 60/40 split of the 100 points as the backend
+    private let wasteRateMaxPoints = 60
+    private let avoidableMaxPoints = 40
 
     // showsFamily can stay on after the family score goes away
     private var isShowingFamily: Bool {
@@ -66,27 +69,12 @@ struct WasteOverviewView: View {
     private var wastedText: String {
         let wasteRate = shownScore?.wasteRate ?? 0
         let percent = Int((wasteRate * 100).rounded())
+        let averageWasteRate = shownScore?.averageWasteRate ?? 0
+        let averagePercent = Int((averageWasteRate * 100).rounded())
         if isShowingFamily {
-            return "Your family wastes \(percent)% of its food"
+            return "Your family wastes \(percent)% of its food, the average family wastes \(averagePercent)%"
         }
-        return "You waste \(percent)% of your food"
-    }
-
-    private var averageWastedText: String? {
-        guard let averageWasteRate = shownScore?.averageWasteRate else { return nil }
-
-        let percent = Int((averageWasteRate * 100).rounded())
-        let group = isShowingFamily ? "family" : "user"
-        return "Average \(group): \(percent)%"
-    }
-
-    // Same scale as the score: a full bar is twice the average
-    private var wastedBarValue: Double {
-        guard let wasteRate = shownScore?.wasteRate else { return 0 }
-        guard let averageWasteRate = shownScore?.averageWasteRate, averageWasteRate > 0 else { return 0 }
-
-        let barMax = 2 * averageWasteRate
-        return min(wasteRate / barMax, 1)
+        return "You waste \(percent)% of your food, the average user wastes \(averagePercent)%"
     }
 
     private var preventableText: String {
@@ -97,13 +85,6 @@ struct WasteOverviewView: View {
         }
         let noun = wasted == 1 ? "item was" : "items were"
         return "\(avoidableWasted) of \(wasted) wasted \(noun) preventable"
-    }
-
-    private var preventableBarValue: Double {
-        let wasted = shownScore?.wasted ?? 0
-        let avoidableWasted = shownScore?.avoidableWasted ?? 0
-        guard wasted > 0 else { return 0 }
-        return Double(avoidableWasted) / Double(wasted)
     }
 
     var body: some View {
@@ -215,8 +196,8 @@ struct WasteOverviewView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("What makes up your score")
                             .font(.headline)
-                        WasteFactRow(title: wastedText, detail: averageWastedText, value: wastedBarValue, showsAverageMark: true)
-                        WasteFactRow(title: preventableText, detail: "Expired, forgotten, overbought or stored wrong", value: preventableBarValue)
+                        WasteFactRow(title: "Waste rate", detail: wastedText, points: shownScore.wasteRatePoints ?? 0, maxPoints: wasteRateMaxPoints, showsAverageMark: true)
+                        WasteFactRow(title: "Preventable waste", detail: preventableText, points: shownScore.avoidablePoints ?? 0, maxPoints: avoidableMaxPoints)
                     }
                 }
             } else if let message = analyticsVM.scoreErrorMessage {
@@ -276,31 +257,35 @@ private enum WasteOverviewTab: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-// A shorter bar is always better
+// Fills up with points so a full bar is good, same as the score
 private struct WasteFactRow: View {
     var title: String
-    var detail: String? = nil
-    var value: Double
+    var detail: String
+    var points: Int
+    var maxPoints: Int
     var showsAverageMark = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.subheadline)
-            ProgressView(value: value)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(title)
+                    .font(.subheadline.bold())
+                Spacer()
+                Text("\(points) / \(maxPoints) pts")
+                    .font(.subheadline)
+            }
+            ProgressView(value: Double(points), total: Double(maxPoints))
                 .tint(.white)
                 .overlay {
-                    // The average sits halfway along the bar
+                    // Wasting the average rate earns half the points
                     if showsAverageMark {
                         Rectangle()
                             .frame(width: 2, height: 10)
                     }
                 }
-            if let detail {
-                Text(detail)
-                    .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.8))
-            }
+            Text(detail)
+                .font(.footnote)
+                .foregroundStyle(.white.opacity(0.8))
         }
     }
 }

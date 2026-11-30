@@ -75,6 +75,14 @@ struct EditProductView: View {
                             .cornerRadius(12)
                     }.padding(8)
                     
+                    //run check to get the product type
+                    if let productTypeCard = productVM.findProductType(for: product.productType ?? "") {
+                        //check the object found and only generate the view if guidance exists, since this is only produce scoped
+                        if (productTypeCard.pantryGuidance != nil || productTypeCard.fridgeGuidance != nil){
+                            GuidanceCardView(productType: productTypeCard)
+                        }
+                    }
+                    
                     
                     Text("Quantity of Product")
                         .fontWeight(.bold)

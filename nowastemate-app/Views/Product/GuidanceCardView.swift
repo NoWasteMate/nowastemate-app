@@ -15,38 +15,42 @@ struct GuidanceCardView: View {
     
     var body: some View {
         
-        VStack (alignment: .leading ,spacing: 20){
+        VStack (alignment: .leading ,spacing: 10){
             HStack (spacing: 8){
-                Image(systemName: "leaf")
-                    .font(.title)
-                    .foregroundStyle(Color.baseText)
-                    .frame(width: 36)
-                
-                
-                Text("Storage Guidance")
-                    .font(.headline)
-                    .foregroundStyle(Color.baseText)
-                
-                Spacer()
                 
                 Button {
                     //flip the state each time it is pressed
-                    showGuidance.toggle()
+                    withAnimation {
+                        showGuidance.toggle()
+                    }
                 }
                 label: {
+                    
+                    Image(systemName: "leaf")
+                        .font(.title)
+                        .foregroundStyle(Color.baseText)
+                        .frame(width: 36)
+                    
+                    
+                    Text("Storage Guidance")
+                        .font(.headline)
+                        .foregroundStyle(Color.baseText)
+                    
+                    Spacer()
+                    
                     Image(systemName: showGuidance ? "arrow.down" : "arrow.right")
                         .font(.subheadline)
                         .foregroundStyle(Color.baseText)
                         .frame(width: 36)
                 }
             }
-            
+            //https://www.hackingwithswift.com/quick-start/swiftui/how-to-add-and-remove-views-with-a-transition
             //show content once they click the icon
             if (showGuidance){
-
-                Divider()
                 
-                VStack (alignment: .leading, spacing: 8) {
+                Divider().transition(.scale)
+                
+                VStack (alignment: .leading, spacing: 4) {
                     if (productType.pantryGuidance != nil) {
                         Text("Pantry: \(productType.pantryGuidance ?? "No Guidance Available")")
                             .font(.subheadline).bold()
@@ -57,14 +61,10 @@ struct GuidanceCardView: View {
                                 .foregroundStyle(Color.baseText)
                         }
                         
-                    } else {
-                        Text("Pantry: No Data")
-                            .font(.subheadline).bold()
-                            .foregroundStyle(Color.baseText)
                     }
-                }
+                }.transition(.scale)
                 
-                VStack (alignment: .leading, spacing: 8) {
+                VStack (alignment: .leading, spacing: 4) {
                     
                     if (productType.fridgeGuidance != nil) {
                         Text("Fridge: \(productType.fridgeGuidance ?? "No Guidance Available")")
@@ -76,14 +76,24 @@ struct GuidanceCardView: View {
                                 .font(.footnote)
                                 .foregroundStyle(Color.baseText)
                         }
-                        
-                    } else {
-                        Text("Fridge: No Data")
-                            .font(.subheadline).bold()
-                            .foregroundStyle(Color.baseText)
                     }
-                    
-                }
+                }.transition(.scale)
+                
+                Divider().transition(.scale)
+                
+                VStack (alignment: .leading) {
+                    HStack (spacing: 8) {
+                        Image(systemName: "info.circle")
+                            .font(.footnote)
+                            .foregroundStyle(Color.baseText)
+                            .frame(width: 36)
+                        
+                        
+                        Text("Estimates based on regular produce by the FSIS. Organic produce may have shorter lifespan.")
+                            .font(.caption2)
+                            .foregroundStyle(Color.gray)
+                    }
+                }.transition(.scale)
             }
         }
         //using same design as ProductInsightCard to ensure we match

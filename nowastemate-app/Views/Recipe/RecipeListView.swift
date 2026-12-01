@@ -179,16 +179,35 @@ struct ListGlassCard: View {
         VStack(alignment: .leading, spacing: 0) {
             // Category icon until the image loads or when there isn't one
             // https://www.hackingwithswift.com/quick-start/swiftui/how-to-load-a-remote-image-from-a-url
-            AsyncImage(url: recipe.imageUrl) { image in
-                image
-                    .resizable()
-                    .scaledToFill()
-            } placeholder: {
-                Image(systemName: icon(for: recipe.category))
-                    .font(.title)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.fill.tertiary)
+            Group {
+                // Cached loading is iOS 27 only so older phones keep the old way
+                // https://docs.swift.org/swift-book/documentation/the-swift-programming-language/controlflow/#Checking-API-Availability
+                if #available(iOS 27, *) {
+                    AsyncImage(request: recipe.imageRequest) { image in
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    } placeholder: {
+                        Image(systemName: icon(for: recipe.category))
+                            .font(.title)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(.fill.tertiary)
+                    }
+                    .asyncImageURLSession(RecipeService.imageSession)
+                } else {
+                    AsyncImage(url: recipe.imageUrl) { image in
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    } placeholder: {
+                        Image(systemName: icon(for: recipe.category))
+                            .font(.title)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(.fill.tertiary)
+                    }
+                }
             }
             .frame(maxWidth: .infinity)
             .frame(height: imageHeight)
@@ -263,19 +282,28 @@ struct SuggestedRecipeCard: View {
         cardText
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             // A background can't change the card's size so the filled image stays inside it
-            .background { cardImage }
+            .background {
+                if #available(iOS 27, *) {
+                    AsyncImage(request: recipe.imageRequest) { image in
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    } placeholder: {
+                        Color.clear
+                    }
+                    .asyncImageURLSession(RecipeService.imageSession)
+                } else {
+                    AsyncImage(url: recipe.imageUrl) { image in
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    } placeholder: {
+                        Color.clear
+                    }
+                }
+            }
             .clipShape(.rect(cornerRadius: 24))
             .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
-    }
-
-    private var cardImage: some View {
-        AsyncImage(url: recipe.imageUrl) { image in
-            image
-                .resizable()
-                .scaledToFill()
-        } placeholder: {
-            Color.clear
-        }
     }
 
     private var cardText: some View {

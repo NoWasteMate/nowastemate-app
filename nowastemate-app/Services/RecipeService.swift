@@ -22,6 +22,16 @@ protocol RecipeServiceProtocol {
 
 struct RecipeService: RecipeServiceProtocol {
     static let shared = RecipeService()
+
+    // Gives AsyncImage a cache big enough to keep recipe photos between scrolls, sizes from Apple's example
+    //https://developer.apple.com/videos/play/wwdc2026/269/?time=1278
+    static let imageSession: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.urlCache = URLCache(
+            memoryCapacity: 64 * 1024 * 1024,
+            diskCapacity: 256 * 1024 * 1024)
+        return URLSession(configuration: configuration)
+    }()
     
     //Getting the list of recipes depending on user
     func getAllRecipes(user: User, completionHandler: @escaping (Result<[Recipe], Error>) -> Void) {

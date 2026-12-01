@@ -35,12 +35,23 @@ struct RecipeDetailView: View {
                         Color.secondary.opacity(0.15)
                             .aspectRatio(3 / 4, contentMode: .fit)
                             .overlay {
-                                AsyncImage(url: imageUrl) { image in
-                                    image
-                                        .resizable()
-                                        .scaledToFill()
-                                } placeholder: {
-                                    Color.clear
+                                if #available(iOS 27, *) {
+                                    AsyncImage(request: recipe.imageRequest) { image in
+                                        image
+                                            .resizable()
+                                            .scaledToFill()
+                                    } placeholder: {
+                                        Color.clear
+                                    }
+                                    .asyncImageURLSession(RecipeService.imageSession)
+                                } else {
+                                    AsyncImage(url: imageUrl) { image in
+                                        image
+                                            .resizable()
+                                            .scaledToFill()
+                                    } placeholder: {
+                                        Color.clear
+                                    }
                                 }
                             }
                             .clipped()
@@ -111,7 +122,7 @@ struct RecipeDetailView: View {
                     // Covers the photo as the parallax pushes it down behind the recipe
                     .background {
                         if recipe.imageUrl != nil {
-                            Color("RecipeBackground")
+                            Color("MeshBackground")
                         }
                     }
                 }

@@ -66,13 +66,13 @@ struct AddProductView: View {
                     
                     Text("Enter Item Details Below")
                         .font(.title.bold())
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .multilineTextAlignment(.center)
                     
                     
                     Text("Name of Product")
                         .fontWeight(.bold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     VStack(alignment: .leading, spacing: 8) {
                         TextField("example: Apples", text: $name)
                             .focused($nameIsFocused)
@@ -91,7 +91,7 @@ struct AddProductView: View {
                                 }
                             }
                             .padding()
-                            .background(Color.white.opacity(0.2))
+                            .background(.fill.tertiary)
                             .cornerRadius(12)
 
                         // Hidden for now
@@ -132,7 +132,7 @@ struct AddProductView: View {
 
                     Text("Quantity of Product")
                         .fontWeight(.bold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     HStack(spacing: 20) {
                         Button { quantity -= 1 } label: {
                             Image(systemName: "minus")
@@ -174,7 +174,7 @@ struct AddProductView: View {
 //                    .tint(.white)
                     
                     Text("Expiry Date").fontWeight(.bold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     
                     HStack {
                         Button("Pick Date", systemImage: "calendar") {
@@ -273,7 +273,7 @@ struct AddProductView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.black)
+                    .background(Color("ProductListButton"))
                     .foregroundStyle(.white)
                     .clipShape(Capsule())
                     .padding(.horizontal)

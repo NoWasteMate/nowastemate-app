@@ -47,7 +47,6 @@ struct WasteTrendView: View {
     private var content: some View {
         if analyticsVM.isLoading && analyticsVM.wasteTrend == nil {
             ProgressView()
-                .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 .frame(maxWidth: .infinity, minHeight: 260)
         } else if let message = analyticsVM.errorMessage {
             ContentUnavailableView {

@@ -31,6 +31,7 @@ struct MeshBackground: View {
 enum MeshPalette {
     case recipe
     case home
+    case score(WasteRating?)
 
     // Asset colours so light mode stays softer than dark mode
     var colors: [Color] {
@@ -53,13 +54,45 @@ enum MeshPalette {
                 base, fadedGlow, base,
                 base, base, base
             ]
+        case .score(let rating):
+            let base = Color("RecipeBackground")
+            // No rating until enough products are marked, so it starts with Home's glow
+            var glow = Color("HomeGlow")
+            if let rating {
+                glow = Color(rating.colorName)
+            }
+            let fadedGlow = glow.opacity(0.4)
+            return [
+                base, glow, base,
+                base, fadedGlow, base,
+                base, base, base
+            ]
         }
     }
 }
 
 #if DEBUG
-#Preview(traits: .appEnvironment) {
+#Preview("Recipe", traits: .appEnvironment) {
     MeshBackground(palette: .recipe)
         .ignoresSafeArea()
+}
+
+#Preview("Home", traits: .appEnvironment) {
+    MeshBackground(palette: .home)
+        .ignoresSafeArea()
+}
+
+#Preview("Score ratings", traits: .appEnvironment) {
+    let ratings: [WasteRating] = [.needsWork, .fair, .good, .great, .excellent]
+    VStack(spacing: 0) {
+        ForEach(ratings, id: \.self) { rating in
+            MeshBackground(palette: .score(rating))
+                .overlay {
+                    Text(rating.displayName)
+                        .font(.headline)
+                }
+        }
+    }
+    .ignoresSafeArea()
 }
 #endif

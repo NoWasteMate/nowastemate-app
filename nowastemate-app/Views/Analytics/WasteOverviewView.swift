@@ -36,11 +36,6 @@ struct WasteOverviewView: View {
         return summary.user
     }
 
-    private var backgroundTint: Color {
-        guard let rating = shownScore?.rating else { return Color("EditUserDarkGradient") }
-        return Color(rating.colorName)
-    }
-
     private var scoreText: String {
         guard let score = shownScore?.score else { return "—" }
         return "\(score)"
@@ -74,7 +69,7 @@ struct WasteOverviewView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(gradient: Gradient(colors: [backgroundTint, Color("EditUserLightGradient")]), startPoint: .top, endPoint: .bottom)
+            MeshBackground(palette: .score(shownScore?.rating))
                 .ignoresSafeArea()
 
             ScrollView {
@@ -195,10 +190,8 @@ struct WasteOverviewView: View {
                     .buttonStyle(.glass)
             } else {
                 ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
             }
         }
-        .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -258,11 +251,11 @@ private struct ScorePartTile: View {
                     .font(.title2.bold())
                 Text("/\(maxPoints)pts")
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.secondary)
             }
             // Full bar means all the points, same direction as the score
             ProgressView(value: Double(points), total: Double(maxPoints))
-                .tint(.white)
+                .tint(.primary)
                 .overlay {
                     // Wasting the average rate earns half the points
                     if showsAverageMark {
@@ -272,7 +265,7 @@ private struct ScorePartTile: View {
                 }
             Text(detail)
                 .font(.footnote)
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(.secondary)
         }
         .padding(16)
         .glassEffect(.regular, in: .rect(cornerRadius: 24))
@@ -305,7 +298,7 @@ private struct Top3CategoryWaste: View {
                         Text("What Category Gets Wasted Most?")
                         //https://sarunw.com/posts/swiftui-text-font/
                             .font(.headline)
-                            .foregroundColor(.white)
+                            .foregroundStyle(.primary)
 
                         
                         //https://www.hackingwithswift.com/forums/swiftui/swiftui-foreach-iterating-over-an-array-of-key-value-pairs/21069
@@ -315,7 +308,7 @@ private struct Top3CategoryWaste: View {
                                 // Same fallback to Other as decoding a Product
                                 let category = ProductCategory(rawValue: key) ?? .other
                                 HStack {
-                                    Label(key.capitalized, systemImage: category.systemImage).foregroundStyle(Color.white)
+                                    Label(key.capitalized, systemImage: category.systemImage).foregroundStyle(.primary)
                                     
                                     Spacer()
                                     //https://www.reddit.com/r/SwiftUI/comments/wbl7vh/double_in_text_with_1_decimal/
@@ -323,28 +316,29 @@ private struct Top3CategoryWaste: View {
                                     let str = String(format: "%.f", value)
                                     
                                     HStack {
-                                        Text("\(str)%").foregroundStyle(Color.white)
+                                        Text("\(str)%").foregroundStyle(.primary)
                                     }
                                     
                                     
                                 }
-                                .foregroundColor(.black)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(16)
                                 .glassEffect(.regular, in: .rect(cornerRadius: 24))
                             }
                         } else if let message = analyticsVM.categoryWasteErrorMessage {
                             Text(message)
-                                .foregroundStyle(Color.white)
+                                .foregroundStyle(.primary)
                         }
                         
                         Text("Tap to see Waste for all categories")
                         //https://sarunw.com/posts/swiftui-text-font/
                             .font(.footnote)
-                            .foregroundColor(.white.opacity(0.8))
+                            .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                // Stops the link tinting the text blue
+                .buttonStyle(.plain)
                 
                 
             }

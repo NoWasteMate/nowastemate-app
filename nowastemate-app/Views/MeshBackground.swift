@@ -58,7 +58,7 @@ enum MeshPalette {
             
         case .product:
             let base =
-                Color("ProductBackground")
+                Color("MeshBackground")
             let glow = Color("ProductGlow")
             let fadedGlow = Color("ProductGlowFaded")
             return [

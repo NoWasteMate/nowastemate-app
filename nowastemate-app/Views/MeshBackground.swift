@@ -50,7 +50,11 @@ enum MeshPalette {
             let base = Color("MeshBackground")
             let glow = Color("FamilyGlow")
             let fadedGlow = Color("FamilyGlowFaded")
-            
+            return [
+                base, glow, base,
+                base, fadedGlow, base,
+                base, base, base
+            ]
             
         case .product:
             let base =

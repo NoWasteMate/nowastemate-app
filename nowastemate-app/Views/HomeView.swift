@@ -65,7 +65,7 @@ struct HomeView: View {
     
     var body: some View {
         ZStack {
-            LinearGradient(gradient: Gradient(colors: [.editUserDarkGradient, .editUserLightGradient]), startPoint: .top, endPoint: .bottom)
+            MeshBackground(palette: .home)
                 .ignoresSafeArea()
             
             VStack {
@@ -74,41 +74,40 @@ struct HomeView: View {
                         if (authVM.userInfo?.firstName != nil){
                             Text("Hello, \(authVM.userInfo?.firstName ?? "")!" )
                                 .font(.title)
-                                .foregroundStyle(Color.white)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         } else {
                             Text("Hello!" )
                                 .font(.title)
-                                .foregroundStyle(Color.white)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
 
                         Text("Your Waste Score")
                             .font(.subheadline)
-                            .foregroundStyle(.white.opacity(0.9))
+                            .foregroundStyle(.secondary)
                     }
                     
                     NavigationLink {
                         WasteOverviewView()
                     }
                     label: {
+                        // Bit bigger than 44 so it lines up with the back button on Waste Overview
                         Image(systemName: "chart.xyaxis.line")
-                            .foregroundColor(.white)
-                            .imageScale(.small)
-                            .padding()
-                            .glassEffect(.clear.interactive(), in: .rect(cornerRadius: 30))
+                            .font(.title3.weight(.medium))
+                            .frame(width: 48, height: 48)
+                            .glassEffect(.regular.interactive(), in: .circle)
                     }
+                    .buttonStyle(.plain)
                     
                     NavigationLink {
                         EditUserView()
                     }
                     label: {
                         Image(systemName: "person")
-                            .foregroundColor(.white)
-                            .imageScale(.small)
-                            .padding()
-                            .glassEffect(.clear.interactive(), in: .rect(cornerRadius: 30))
+                            .font(.title3.weight(.medium))
+                            .frame(width: 48, height: 48)
+                            .glassEffect(.regular.interactive(), in: .circle)
                     }
+                    .buttonStyle(.plain)
                 }
                 .frame(maxWidth: .infinity, alignment: .topTrailing)
                 
@@ -180,7 +179,6 @@ struct HomeView: View {
                     .padding(.horizontal, 24)
             }
         }
-        .foregroundStyle(.white)
         .frame(width: scoreCircleSize, height: scoreCircleSize)
         .background(
             LinearGradient(colors: [scoreTint.opacity(0.6), Color("HomeViewGradientSecondary").opacity(0)], startPoint: .topLeading, endPoint: .bottomTrailing),
@@ -214,7 +212,6 @@ struct HomeView: View {
                     }
                 }
             }
-            .foregroundStyle(.white.opacity(0.9))
         }
     }
     

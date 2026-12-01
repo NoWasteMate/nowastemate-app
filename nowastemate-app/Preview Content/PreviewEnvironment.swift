@@ -37,6 +37,7 @@ struct AppPreviewEnvironment: PreviewModifier {
         analyticsVM.wasteTrend = .previewSample(period: .week)
         analyticsVM.wasteScore = .previewSample
         analyticsVM.wasteRisks = ProductWasteRisk.previewSamples
+        analyticsVM.categoryWasteResults = ["meat": 22, "dairy": 18, "grains": 18, "produce": 12]
         
         //Marks the preview as signed in so RootView renders the tabs instead of LogInView.
         let authVM = AuthViewModel()

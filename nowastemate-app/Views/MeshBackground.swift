@@ -30,6 +30,8 @@ struct MeshBackground: View {
 
 enum MeshPalette {
     case recipe
+    case home
+    case score(WasteRating?)
     case family
     case product
 
@@ -45,6 +47,17 @@ enum MeshPalette {
                 base, fadedGlow, base,
                 base, base, base
             ]
+          
+        case .home:
+            let base = Color("MeshBackground")
+            let glow = Color("HomeGlow")
+            let fadedGlow = Color("HomeGlowFaded")
+            return [
+                  base, glow, base,
+                  base, fadedGlow, base,
+                  base, base, base
+            ]
+          
         //matching same styling as above
         case .family:
             let base = Color("MeshBackground")
@@ -55,7 +68,21 @@ enum MeshPalette {
                 base, fadedGlow, base,
                 base, base, base
             ]
-            
+
+        case .score(let rating):
+            let base = Color("MeshBackground")
+            // No rating until enough products are marked, so it starts with Home's glow
+            var glow = Color("HomeGlow")
+            if let rating {
+                glow = Color(rating.colorName)
+            }
+            let fadedGlow = glow.opacity(0.4)
+            return [
+                base, glow, base,
+                base, fadedGlow, base,
+                base, base, base
+            ]
+
         case .product:
             let base =
                 Color("MeshBackground")
@@ -71,8 +98,27 @@ enum MeshPalette {
 }
 
 #if DEBUG
-#Preview(traits: .appEnvironment) {
+#Preview("Recipe", traits: .appEnvironment) {
     MeshBackground(palette: .recipe)
         .ignoresSafeArea()
+}
+
+#Preview("Home", traits: .appEnvironment) {
+    MeshBackground(palette: .home)
+        .ignoresSafeArea()
+}
+
+#Preview("Score ratings", traits: .appEnvironment) {
+    let ratings: [WasteRating] = [.needsWork, .fair, .good, .great, .excellent]
+    VStack(spacing: 0) {
+        ForEach(ratings, id: \.self) { rating in
+            MeshBackground(palette: .score(rating))
+                .overlay {
+                    Text(rating.displayName)
+                        .font(.headline)
+                }
+        }
+    }
+    .ignoresSafeArea()
 }
 #endif

@@ -35,7 +35,8 @@ struct WasteTrendView: View {
 
                 Spacer()
             }
-            .padding(16)
+            // Only sides so the gap above matches the other sections
+            .padding(.horizontal, 16)
         }
         .task { load() }
         .onChange(of: analyticsVM.selectedPeriod) { load() }
@@ -46,7 +47,6 @@ struct WasteTrendView: View {
     private var content: some View {
         if analyticsVM.isLoading && analyticsVM.wasteTrend == nil {
             ProgressView()
-                .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 .frame(maxWidth: .infinity, minHeight: 260)
         } else if let message = analyticsVM.errorMessage {
             ContentUnavailableView {
@@ -110,7 +110,7 @@ struct WasteTrendView: View {
             }
         }
         .padding()
-        .glassEffect(.clear, in: .rect(cornerRadius: 6))
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
     }
 
     // "Oct 5" for weeks, "Oct" for months

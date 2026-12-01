@@ -36,7 +36,7 @@ struct ProductUsageView: View {
                     
                     content
                 }
-                .padding(16)
+                .padding(.horizontal, 16)
             }
         }
         .task { load() }
@@ -48,7 +48,6 @@ struct ProductUsageView: View {
     private var content: some View {
         if analyticsVM.isLoadingUsage {
             ProgressView()
-                .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 .frame(maxWidth: .infinity, minHeight: 260)
         } else if let message = analyticsVM.usageErrorMessage {
             ContentUnavailableView {
@@ -87,7 +86,7 @@ struct ProductUsageView: View {
                     Text("\(usage.total)").font(.title.bold())
                     Text("items").font(.caption)
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
             }
             .frame(height: 240)
             
@@ -117,7 +116,7 @@ struct ProductUsageView: View {
             }
         }
         .padding()
-        .glassEffect(.clear, in: .rect(cornerRadius: 6))
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
     }
 
     private var windowText: String {

@@ -19,6 +19,9 @@ struct WasteOverviewView: View {
     private let sectionSpacing: CGFloat = 28
     // Without a minimum height the trend chart collapses inside the ScrollView
     private let trendMinHeight: CGFloat = 440
+    // Same 60/40 split of the 100 points as the backend
+    private let wasteRateMaxPoints = 60
+    private let avoidableMaxPoints = 40
 
     // showsFamily can stay on after the family score goes away
     private var isShowingFamily: Bool {
@@ -33,11 +36,6 @@ struct WasteOverviewView: View {
         return summary.user
     }
 
-    private var backgroundTint: Color {
-        guard let rating = shownScore?.rating else { return Color("EditUserDarkGradient") }
-        return Color(rating.colorName)
-    }
-
     private var scoreText: String {
         guard let score = shownScore?.score else { return "—" }
         return "\(score)"
@@ -49,66 +47,29 @@ struct WasteOverviewView: View {
         return "Mark \(productsNeeded) more \(noun) to get your score"
     }
 
-    // Easier to read than two raw numbers
-    private var averageComparisonText: String? {
-        guard let score = shownScore?.score, let averageScore = shownScore?.averageScore else { return nil }
-
-        let group = isShowingFamily ? "family" : "user"
-        let difference = score - averageScore
-        if difference > 0 {
-            return "\(difference) above the average \(group) (\(averageScore)pts)"
-        } else if difference < 0 {
-            return "\(-difference) below the average \(group) (\(averageScore)pts)"
-        }
-        return "Same as the average \(group) (\(averageScore)pts)"
-    }
-
     private var wastedText: String {
         let wasteRate = shownScore?.wasteRate ?? 0
         let percent = Int((wasteRate * 100).rounded())
+        let averageWasteRate = shownScore?.averageWasteRate ?? 0
+        let averagePercent = Int((averageWasteRate * 100).rounded())
         if isShowingFamily {
-            return "Your family wastes \(percent)% of its food"
+            return "Your family throws out \(percent)% of its food. Our families usually throw out \(averagePercent)%"
         }
-        return "You waste \(percent)% of your food"
-    }
-
-    private var averageWastedText: String? {
-        guard let averageWasteRate = shownScore?.averageWasteRate else { return nil }
-
-        let percent = Int((averageWasteRate * 100).rounded())
-        let group = isShowingFamily ? "family" : "user"
-        return "Average \(group): \(percent)%"
-    }
-
-    // Same scale as the score: a full bar is twice the average
-    private var wastedBarValue: Double {
-        guard let wasteRate = shownScore?.wasteRate else { return 0 }
-        guard let averageWasteRate = shownScore?.averageWasteRate, averageWasteRate > 0 else { return 0 }
-
-        let barMax = 2 * averageWasteRate
-        return min(wasteRate / barMax, 1)
+        return "You throw out \(percent)% of your food. Our users usually throw out \(averagePercent)%"
     }
 
     private var preventableText: String {
         let wasted = shownScore?.wasted ?? 0
         let avoidableWasted = shownScore?.avoidableWasted ?? 0
         if wasted == 0 {
-            return "Nothing wasted yet"
+            return "Nothing wasted"
         }
-        let noun = wasted == 1 ? "item was" : "items were"
-        return "\(avoidableWasted) of \(wasted) wasted \(noun) preventable"
-    }
-
-    private var preventableBarValue: Double {
-        let wasted = shownScore?.wasted ?? 0
-        let avoidableWasted = shownScore?.avoidableWasted ?? 0
-        guard wasted > 0 else { return 0 }
-        return Double(avoidableWasted) / Double(wasted)
+        return "\(avoidableWasted)/\(wasted) Preventable Products were wasted"
     }
 
     var body: some View {
         ZStack {
-            LinearGradient(gradient: Gradient(colors: [backgroundTint, Color("EditUserLightGradient")]), startPoint: .top, endPoint: .bottom)
+            MeshBackground(palette: .score(shownScore?.rating))
                 .ignoresSafeArea()
 
             ScrollView {
@@ -166,14 +127,17 @@ struct WasteOverviewView: View {
             // show the family trend once the backend has one
             WasteTrendView(showsFamily: isShowingFamily)
                 .frame(minHeight: trendMinHeight)
-            
+
             if (isShowingFamily){
                 Top3CategoryWaste(isShowingFamily: true)
             } else {
                 Top3CategoryWaste(isShowingFamily: false)
             }
-            
+
         }
+        // Symbols are different widths so this keeps the text the same distance from each icon
+        // https://developer.apple.com/documentation/swiftui/view/labelreservediconwidth(_:)
+        .labelReservedIconWidth(24)
     }
 
     // Icon shows whose score is on screen
@@ -213,10 +177,10 @@ struct WasteOverviewView: View {
 
                 if shownScore.productsNeeded == 0 {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("What makes up your score")
+                        Text("What Makes Up Your Score?")
                             .font(.headline)
-                        WasteFactRow(title: wastedText, detail: averageWastedText, value: wastedBarValue, showsAverageMark: true)
-                        WasteFactRow(title: preventableText, detail: "Expired, forgotten, overbought or stored wrong", value: preventableBarValue)
+                        ScorePartTile(title: "Waste rate", systemImage: "chart.pie", detail: wastedText, points: shownScore.wasteRatePoints ?? 0, maxPoints: wasteRateMaxPoints, showsAverageMark: true)
+                        ScorePartTile(title: "Preventable", systemImage: "hand.raised", detail: preventableText, points: shownScore.avoidablePoints ?? 0, maxPoints: avoidableMaxPoints)
                     }
                 }
             } else if let message = analyticsVM.scoreErrorMessage {
@@ -226,10 +190,8 @@ struct WasteOverviewView: View {
                     .buttonStyle(.glass)
             } else {
                 ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
             }
         }
-        .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -253,12 +215,6 @@ struct WasteOverviewView: View {
             } else {
                 Text(shownScore?.rating?.displayName ?? "")
                     .font(.title3.bold())
-
-                if let averageComparisonText {
-                    Text(averageComparisonText)
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.8))
-                }
             }
         }
     }
@@ -276,32 +232,43 @@ private enum WasteOverviewTab: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-// A shorter bar is always better
-private struct WasteFactRow: View {
+// The two tiles add up to the total score
+private struct ScorePartTile: View {
     var title: String
-    var detail: String? = nil
-    var value: Double
+    var systemImage: String
+    var detail: String
+    var points: Int
+    var maxPoints: Int
     var showsAverageMark = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.subheadline)
-            ProgressView(value: value)
-                .tint(.white)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Label(title, systemImage: systemImage)
+                    .font(.headline)
+                Spacer()
+                Text("\(points)")
+                    .font(.title2.bold())
+                Text("/\(maxPoints)pts")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            // Full bar means all the points, same direction as the score
+            ProgressView(value: Double(points), total: Double(maxPoints))
+                .tint(.primary)
                 .overlay {
-                    // The average sits halfway along the bar
+                    // Wasting the average rate earns half the points
                     if showsAverageMark {
                         Rectangle()
-                            .frame(width: 2, height: 10)
+                            .frame(width: 2, height: 8)
                     }
                 }
-            if let detail {
-                Text(detail)
-                    .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.8))
-            }
+            Text(detail)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
+        .padding(16)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
     }
 }
 
@@ -326,23 +293,22 @@ private struct Top3CategoryWaste: View {
                     }
                 } label: {
                     
-                    VStack {
-                        
-                        Text("Category Waste Overview")
+                    VStack(alignment: .leading, spacing: 12) {
+
+                        Text("What Category Gets Wasted Most?")
                         //https://sarunw.com/posts/swiftui-text-font/
-                            .font(.title)
-                            .foregroundColor(.white)
-                            .padding(.bottom, 20)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .multilineTextAlignment(.center)
-                        
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+
                         
                         //https://www.hackingwithswift.com/forums/swiftui/swiftui-foreach-iterating-over-an-array-of-key-value-pairs/21069
                         //https://stackoverflow.com/questions/57254547/limit-element-in-foreach-in-swift-ui
                         if let categories = analyticsVM.categoryWasteResults?.sorted(by: {$0.value > $1.value}) {
                             ForEach(categories.prefix(3), id: \.key) { key, value in
+                                // Same fallback to Other as decoding a Product
+                                let category = ProductCategory(rawValue: key) ?? .other
                                 HStack {
-                                    Text(key.capitalized).foregroundStyle(Color.white)
+                                    Label(key.capitalized, systemImage: category.systemImage).foregroundStyle(.primary)
                                     
                                     Spacer()
                                     //https://www.reddit.com/r/SwiftUI/comments/wbl7vh/double_in_text_with_1_decimal/
@@ -350,42 +316,35 @@ private struct Top3CategoryWaste: View {
                                     let str = String(format: "%.f", value)
                                     
                                     HStack {
-                                        Text("\(str)%").foregroundStyle(Color.white)
+                                        Text("\(str)%").foregroundStyle(.primary)
                                     }
                                     
                                     
                                 }
-                                .foregroundColor(.black)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding()
-                                .glassEffect(.clear, in: .rect(cornerRadius: 10))                  .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(.white, lineWidth: 1)
-                                )
-                                .padding(.horizontal, 12)
+                                .padding(16)
+                                .glassEffect(.regular, in: .rect(cornerRadius: 24))
                             }
                         } else if let message = analyticsVM.categoryWasteErrorMessage {
                             Text(message)
-                                .foregroundStyle(Color.white)
+                                .foregroundStyle(.primary)
                         }
                         
                         Text("Tap to see Waste for all categories")
                         //https://sarunw.com/posts/swiftui-text-font/
                             .font(.footnote)
-                            .foregroundColor(.white)
-                            .padding(.bottom, 20)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .multilineTextAlignment(.center)
-                            .padding(.top, 5)
+                            .foregroundStyle(.secondary)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 164)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                // Stops the link tinting the text blue
+                .buttonStyle(.plain)
                 
                 
             }
             
         }
-        .padding(.horizontal, 30)
+        .padding(.horizontal, 16)
         .onAppear{
             guard let user = authVM.user else { return }
             

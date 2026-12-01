@@ -69,7 +69,7 @@ struct FamilyView: View {
                         .foregroundColor(Color.baseText)
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.inverseBaseText)
+                        .background(Color.familyGlowFaded)
                         .cornerRadius(30)
                         .bold()
                 }

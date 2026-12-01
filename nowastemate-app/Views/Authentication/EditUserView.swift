@@ -259,7 +259,7 @@ struct EditUserView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .padding(.horizontal, 24)
-                        .background(Color.inverseBaseText)
+                        .background(Color.familyGlowFaded)
                         .cornerRadius(30)
                         .padding(.top)
                     }

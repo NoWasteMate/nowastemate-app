@@ -36,7 +36,7 @@ enum MeshPalette {
     var colors: [Color] {
         switch self {
         case .recipe:
-            let base = Color("RecipeBackground")
+            let base = Color("MeshBackground")
             let glow = Color("RecipeGlow")
             let fadedGlow = Color("RecipeGlowFaded")
             return [
@@ -46,7 +46,7 @@ enum MeshPalette {
             ]
         //matching same styling as above
         case .family:
-            let base = Color("FamilyBackground")
+            let base = Color("MeshBackground")
             let glow = Color("FamilyGlow")
             let fadedGlow = Color("FamilyGlowFaded")
             return [

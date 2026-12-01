@@ -92,14 +92,6 @@ struct LogInView: View {
                                 .stroke(Color.baseText, lineWidth: 1)
                         )
 
-                    Button(action: {}) {
-                        Text("Can’t Log In?")
-                            .font(.subheadline)
-                            .foregroundColor(Color.baseText)
-                            .underline()
-                    }
-                    .padding(.top, 6)
-
                     Button(!isFormValid ? "Please enter your details" : isFormValid ? "Sign In" : "Please enter your details"){
                         authVM.signIn(email: email, password: password)
                         //https://www.avanderlee.com/swiftui/swiftui-alert-presenting/
@@ -110,12 +102,12 @@ struct LogInView: View {
                         Text("Unable to Log In")
                     })
                     
-                    .foregroundColor(Color.inverseBaseText)
+                    .foregroundColor(!isFormValid ? Color.baseText.opacity(0.5) : Color.inverseBaseText)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .padding(.horizontal, 24)
                     //https://stackoverflow.com/questions/71446122/custom-coloring-with-if-else-in-swiftui Conditional coloring
-                    .background(!isFormValid ? .black.opacity(0.25) : isFormValid ? Color.baseText : .gray)
+                    .background(!isFormValid ? .white.opacity(0.15) : isFormValid ? Color.baseText : .gray)
                     //https://sarunw.com/posts/swiftui-button-disable/
                     .disabled(!isFormValid)
                     .cornerRadius(30)
@@ -125,17 +117,16 @@ struct LogInView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .padding(.horizontal, 24)
-                        .background(Color.inverseBaseText)
+                        .background(Color.familyGlowFaded)
                         .cornerRadius(30)
                         .padding(.bottom)
                     
                 }
-                .padding()
                 //https://stackoverflow.com/questions/65202061/swiftui-apply-background-color-to-rounded-rectangle
-                .background(
-                    RoundedRectangle(cornerRadius: 40)
-                        .fill(Color.white.opacity(0.2))
-                )
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                .padding(.horizontal, 24)
             }
             .padding(.horizontal, 30)
         }

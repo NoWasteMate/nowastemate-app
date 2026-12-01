@@ -52,39 +52,24 @@ struct WasteOverviewView: View {
         return "Mark \(productsNeeded) more \(noun) to get your score"
     }
 
-    // Easier to read than two raw numbers
-    private var averageComparisonText: String? {
-        guard let score = shownScore?.score, let averageScore = shownScore?.averageScore else { return nil }
-
-        let group = isShowingFamily ? "family" : "user"
-        let difference = score - averageScore
-        if difference > 0 {
-            return "\(difference) above the average \(group) (\(averageScore)pts)"
-        } else if difference < 0 {
-            return "\(-difference) below the average \(group) (\(averageScore)pts)"
-        }
-        return "Same as the average \(group) (\(averageScore)pts)"
-    }
-
     private var wastedText: String {
         let wasteRate = shownScore?.wasteRate ?? 0
         let percent = Int((wasteRate * 100).rounded())
         let averageWasteRate = shownScore?.averageWasteRate ?? 0
         let averagePercent = Int((averageWasteRate * 100).rounded())
         if isShowingFamily {
-            return "Your family wastes \(percent)% of its food, the average family wastes \(averagePercent)%"
+            return "Your family throws out \(percent)% of its food. Our families usually throw out \(averagePercent)%"
         }
-        return "You waste \(percent)% of your food, the average user wastes \(averagePercent)%"
+        return "You throw out \(percent)% of your food. Our users usually throw out \(averagePercent)%"
     }
 
     private var preventableText: String {
         let wasted = shownScore?.wasted ?? 0
         let avoidableWasted = shownScore?.avoidableWasted ?? 0
         if wasted == 0 {
-            return "Nothing wasted yet"
+            return "Nothing wasted"
         }
-        let noun = wasted == 1 ? "item was" : "items were"
-        return "\(avoidableWasted) of \(wasted) wasted \(noun) preventable"
+        return "\(avoidableWasted)/\(wasted) Preventable Products were wasted"
     }
 
     var body: some View {
@@ -147,14 +132,17 @@ struct WasteOverviewView: View {
             // show the family trend once the backend has one
             WasteTrendView(showsFamily: isShowingFamily)
                 .frame(minHeight: trendMinHeight)
-            
+
             if (isShowingFamily){
                 Top3CategoryWaste(isShowingFamily: true)
             } else {
                 Top3CategoryWaste(isShowingFamily: false)
             }
-            
+
         }
+        // Symbols are different widths so this keeps the text the same distance from each icon
+        // https://developer.apple.com/documentation/swiftui/view/labelreservediconwidth(_:)
+        .labelReservedIconWidth(24)
     }
 
     // Icon shows whose score is on screen
@@ -194,10 +182,10 @@ struct WasteOverviewView: View {
 
                 if shownScore.productsNeeded == 0 {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("What makes up your score")
+                        Text("What Makes Up Your Score?")
                             .font(.headline)
-                        WasteFactRow(title: "Waste rate", detail: wastedText, points: shownScore.wasteRatePoints ?? 0, maxPoints: wasteRateMaxPoints, showsAverageMark: true)
-                        WasteFactRow(title: "Preventable waste", detail: preventableText, points: shownScore.avoidablePoints ?? 0, maxPoints: avoidableMaxPoints)
+                        ScorePartTile(title: "Waste rate", systemImage: "chart.pie", detail: wastedText, points: shownScore.wasteRatePoints ?? 0, maxPoints: wasteRateMaxPoints, showsAverageMark: true)
+                        ScorePartTile(title: "Preventable", systemImage: "hand.raised", detail: preventableText, points: shownScore.avoidablePoints ?? 0, maxPoints: avoidableMaxPoints)
                     }
                 }
             } else if let message = analyticsVM.scoreErrorMessage {
@@ -234,12 +222,6 @@ struct WasteOverviewView: View {
             } else {
                 Text(shownScore?.rating?.displayName ?? "")
                     .font(.title3.bold())
-
-                if let averageComparisonText {
-                    Text(averageComparisonText)
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.8))
-                }
             }
         }
     }
@@ -257,9 +239,10 @@ private enum WasteOverviewTab: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-// Fills up with points so a full bar is good, same as the score
-private struct WasteFactRow: View {
+// The two tiles add up to the total score
+private struct ScorePartTile: View {
     var title: String
+    var systemImage: String
     var detail: String
     var points: Int
     var maxPoints: Int
@@ -267,26 +250,32 @@ private struct WasteFactRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(title)
-                    .font(.subheadline.bold())
+            HStack(alignment: .firstTextBaseline) {
+                Label(title, systemImage: systemImage)
+                    .font(.headline)
                 Spacer()
-                Text("\(points) / \(maxPoints) pts")
+                Text("\(points)")
+                    .font(.title2.bold())
+                Text("/\(maxPoints)pts")
                     .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.8))
             }
+            // Full bar means all the points, same direction as the score
             ProgressView(value: Double(points), total: Double(maxPoints))
                 .tint(.white)
                 .overlay {
                     // Wasting the average rate earns half the points
                     if showsAverageMark {
                         Rectangle()
-                            .frame(width: 2, height: 10)
+                            .frame(width: 2, height: 8)
                     }
                 }
             Text(detail)
                 .font(.footnote)
                 .foregroundStyle(.white.opacity(0.8))
         }
+        .padding(16)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
     }
 }
 
@@ -311,23 +300,22 @@ private struct Top3CategoryWaste: View {
                     }
                 } label: {
                     
-                    VStack {
-                        
-                        Text("Category Waste Overview")
+                    VStack(alignment: .leading, spacing: 12) {
+
+                        Text("What Category Gets Wasted Most?")
                         //https://sarunw.com/posts/swiftui-text-font/
-                            .font(.title)
+                            .font(.headline)
                             .foregroundColor(.white)
-                            .padding(.bottom, 20)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .multilineTextAlignment(.center)
-                        
+
                         
                         //https://www.hackingwithswift.com/forums/swiftui/swiftui-foreach-iterating-over-an-array-of-key-value-pairs/21069
                         //https://stackoverflow.com/questions/57254547/limit-element-in-foreach-in-swift-ui
                         if let categories = analyticsVM.categoryWasteResults?.sorted(by: {$0.value > $1.value}) {
                             ForEach(categories.prefix(3), id: \.key) { key, value in
+                                // Same fallback to Other as decoding a Product
+                                let category = ProductCategory(rawValue: key) ?? .other
                                 HStack {
-                                    Text(key.capitalized).foregroundStyle(Color.white)
+                                    Label(key.capitalized, systemImage: category.systemImage).foregroundStyle(Color.white)
                                     
                                     Spacer()
                                     //https://www.reddit.com/r/SwiftUI/comments/wbl7vh/double_in_text_with_1_decimal/
@@ -342,12 +330,8 @@ private struct Top3CategoryWaste: View {
                                 }
                                 .foregroundColor(.black)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding()
-                                .glassEffect(.clear, in: .rect(cornerRadius: 10))                  .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(.white, lineWidth: 1)
-                                )
-                                .padding(.horizontal, 12)
+                                .padding(16)
+                                .glassEffect(.regular, in: .rect(cornerRadius: 24))
                             }
                         } else if let message = analyticsVM.categoryWasteErrorMessage {
                             Text(message)
@@ -357,20 +341,16 @@ private struct Top3CategoryWaste: View {
                         Text("Tap to see Waste for all categories")
                         //https://sarunw.com/posts/swiftui-text-font/
                             .font(.footnote)
-                            .foregroundColor(.white)
-                            .padding(.bottom, 20)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .multilineTextAlignment(.center)
-                            .padding(.top, 5)
+                            .foregroundColor(.white.opacity(0.8))
                     }
-                    .frame(maxWidth: .infinity, minHeight: 164)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 
                 
             }
             
         }
-        .padding(.horizontal, 30)
+        .padding(.horizontal, 16)
         .onAppear{
             guard let user = authVM.user else { return }
             

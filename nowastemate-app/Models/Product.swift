@@ -25,7 +25,20 @@ enum ProductCategory: String, Codable, CaseIterable {
         let rawValue = try decoder.singleValueContainer().decode(String.self)
         self = ProductCategory(rawValue: rawValue) ?? .other
     }
-    
+
+    var systemImage: String {
+        switch self {
+        case .produce: return "carrot"
+        case .dairy: return "refrigerator"
+        case .meat: return "frying.pan"
+        case .grains: return "laurel.leading"
+        case .canned: return "cylinder"
+        case .frozen: return "snowflake"
+        case .beverage: return "drop"
+        case .other: return "basket"
+        }
+    }
+
 }
 
 enum ProductOutcome: String, Codable {

@@ -36,7 +36,7 @@ struct ProductUsageView: View {
                     
                     content
                 }
-                .padding(16)
+                .padding(.horizontal, 16)
             }
         }
         .task { load() }
@@ -117,7 +117,7 @@ struct ProductUsageView: View {
             }
         }
         .padding()
-        .glassEffect(.clear, in: .rect(cornerRadius: 6))
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
     }
 
     private var windowText: String {

@@ -98,11 +98,8 @@ struct ProductListView: View {
         NavigationStack{
             //Background Gradient
             ZStack {
-                LinearGradient(colors: [
-                    Color("ProductListGradientPrimary"),
-                    Color("ProductListGradientSecondary")
-                ], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
+                MeshBackground(palette: .product)
+                    .ignoresSafeArea()
                 
                 Spacer()
                 
@@ -117,7 +114,7 @@ struct ProductListView: View {
                     HStack {
                         Text("Grocery List")
                             .font(.largeTitle).bold()
-                            .foregroundColor(.white)
+                            .foregroundColor(.primary)
                         
                         Spacer()
                     }
@@ -128,7 +125,7 @@ struct ProductListView: View {
                         TextField("Search Products", text: $searchText)
                     }
                     .padding(12)
-                    .background(Color.white.opacity(0.3))
+                    .background(.fill.tertiary)
                     .clipShape(Capsule())
 
                     memberChips
@@ -158,7 +155,7 @@ struct ProductListView: View {
                                             }
                                         }
                                     }
-                                    .foregroundStyle(.white.opacity(0.9))
+                                    .foregroundStyle(.secondary)
                                 }
                             }
                         }
@@ -259,20 +256,12 @@ struct ProductListView: View {
             .fullScreenCover(isPresented: $prepPicture, onDismiss: {
                 
                 //get the classification
-                guard let classifiedProduce: [String] = dataScannerVM.getClassification(img: img)
-                else {
-                    return
-                }
-                if (classifiedProduce) == nil {
-                    return
-                } else {
-                    classifications = classifiedProduce
-                }
-                
+                guard let classifiedProduce: [String] = dataScannerVM.getClassification(img: img) else { return }
+                classifications = classifiedProduce
+                //reset image to prevent edge cases where user cancels and it tried to reclassify
+                img = UIImage()
                 showProduceAlert = true
-
-                
-            }) {
+            }){
                 PhotoCaptureView(selectedImage: $img)
             }
             
@@ -531,7 +520,7 @@ struct ProductListView: View {
             Text(title)
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 14).padding(.vertical, 6)
-                .background(productVM.scope == scope ? Color.white.opacity(0.4) : Color.white.opacity(0.15))
+                .background(productVM.scope == scope ? Color.primary.opacity(0.15) : Color.primary.opacity(0.05))
                 .clipShape(Capsule())
                 .opacity(isUnavailable ? 0.45 : 1)
         }
@@ -548,7 +537,7 @@ struct ProductListView: View {
                 // members only when there's someone to filter between
                 if productVM.scope == .family && sortedMembers.count > 1 {
                     Rectangle()
-                        .fill(Color.white.opacity(0.5))
+                        .fill(Color.primary.opacity(0.3))
                         .frame(width: 1, height: 20)
                         .padding(.horizontal, 4)
                     
@@ -569,8 +558,8 @@ struct ProductListView: View {
                 // reference for using a divider
                 .font(.caption.weight(.medium))
                 .padding(.horizontal, 12).padding(.vertical, 4)
-                .background(productVM.selectedMemberId == id ? Color.white.opacity(0.4) : Color.clear)
-                .overlay(Capsule().stroke(Color.white.opacity(0.5), lineWidth: 1))
+                .background(productVM.selectedMemberId == id ? Color.primary.opacity(0.15) : Color.clear)
+                .overlay(Capsule().stroke(Color.primary.opacity(0.3), lineWidth: 1))
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -614,6 +603,11 @@ struct ProductRowView: View {
     @State private var triggerDiagnosticWaste = false
     @State private var wasteDiagnostic = WasteReason.other
     @State private var setManually = false
+    
+    @State private var showQuantitySheet = false
+    @State private var chosenOutcome = ProductOutcome.consumed
+    @State private var amount = 1
+    @State private var amountConfirmed = false
 
     
     private var isMarking: Bool {
@@ -695,7 +689,9 @@ struct ProductRowView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("\(product.name) will be removed from your list.")
+            Text(amount < product.quantity
+                 ? "\(amount) of \(product.quantity) will be removed. \(product.quantity - amount) stay on your list."
+                 : "\(product.name) will be removed from your list.")
         }
         
         .alert("Waste Reason", isPresented: $triggerDiagnosticWaste, actions: {
@@ -723,37 +719,33 @@ struct ProductRowView: View {
                 
             }
         }
+        // onDismiss runs once the sheet has fully closed, so the waste alert can open safely
+        // https://developer.apple.com/documentation/swiftui/view/sheet(ispresented:ondismiss:content:)
+        .sheet(isPresented: $showQuantitySheet, onDismiss: {
+            if amountConfirmed {
+                amountConfirmed = false
+                continueMarking()
+            }
+        }) {
+            MarkProductQuantitySheet(product: product, outcome: chosenOutcome, amount: $amount) {
+                amountConfirmed = true
+                showQuantitySheet = false
+            }
+        }
     }
     
     private var outcomeButton: some View {
         // reference: https://developer.apple.com/documentation/swiftui/menu
         Menu {
-            Button("Consumed", systemImage: "fork.knife") { mark(.consumed) }
+            Button("Consumed", systemImage: "fork.knife") { choose(.consumed) }
             Button("Wasted", systemImage: "trash", role: .destructive) {
                 //https://www.swiftbysundell.com/articles/building-an-async-swiftui-button/
-                //making the call and waiting for the result
-                Task {
-                    if let user = authVM.user {
-                        wasteDiagnostic = await productVM.findWasteDiagnostic(for: user, product: product)
-                    }
-                    
-                    if (wasteDiagnostic == WasteReason.other) {
-                        showWasteReasons = true
-                    } else {
-                        triggerDiagnosticWaste = true
-                    }
-                }
-                
-                
-                
-                
-                
-                
+    
                 //show regular overview of reasons if other is returned from api
-                
-                
+                choose(.wasted)
                  }
-        } label: {
+        }
+        label: {
             ZStack {
                 if isMarking {
                     ProgressView()
@@ -771,9 +763,40 @@ struct ProductRowView: View {
         .buttonStyle(.borderless)
     }
     
+    // Consumed or wasted was picked. More than 1 unit means ask how many first
+    private func choose(_ outcome: ProductOutcome) {
+        chosenOutcome = outcome
+        amount = max(product.quantity, 1)
+        
+        // starts at the whole product; old docs may have quantity 0
+        if product.quantity > 1 {
+            showQuantitySheet = true
+        } else {
+            continueMarking()
+        }
+    }
+    
+    private func continueMarking() {
+        guard chosenOutcome == .wasted else {
+            mark(.consumed); return
+        }
+        
+        Task {
+            if let user = authVM.user {
+                wasteDiagnostic = await productVM.findWasteDiagnostic(for: user, product: product)
+            }
+            // show regular overview of reasons if other is returned from api
+            if wasteDiagnostic == WasteReason.other {
+                showWasteReasons = true
+            } else {
+                triggerDiagnosticWaste = true
+            }
+        }
+    }
+    
     private func mark(_ outcome: ProductOutcome, reason: WasteReason? = nil) {
         guard let user = authVM.user else { return }
-        productVM.markOutcome(for: user, product: product, outcome: outcome, wasteReason: reason)
+        productVM.markOutcome(for: user, product: product, outcome: outcome, wasteReason: reason, quantity: amount)
     }
     
     private func riskColor(_ risk: WasteRisk) -> Color {

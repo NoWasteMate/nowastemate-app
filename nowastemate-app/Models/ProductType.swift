@@ -14,8 +14,13 @@ struct ProductType: Codable, Identifiable {
     let synonyms: [String]
     let parents: [String]
     let category: ProductCategory
+    
 
     var id: String { key }
+    var pantryGuidance: String?
+    var fridgeGuidance: String?
+    var pantryTips: String?
+    var fridgeTips: String?
 }
 
 // upToDate comes back alone when the saved version is current, so the rest is optional

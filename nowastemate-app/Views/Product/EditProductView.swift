@@ -48,11 +48,8 @@ struct EditProductView: View {
     // going to take the AddProductView code and see if it works
     var body: some View {
         ZStack {
-            LinearGradient(colors: [
-                Color("EditProductGradientPrimary"),
-                Color("EditProductGradientSecondary")
-            ], startPoint: .top, endPoint: .bottom)
-            .ignoresSafeArea()
+            MeshBackground(palette: .product)
+                .ignoresSafeArea()
             
             ScrollView {
                 VStack(spacing: 20) {
@@ -61,24 +58,32 @@ struct EditProductView: View {
                     
                     Text("Edit Item Details Below")
                         .font(.title.bold())
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .multilineTextAlignment(.center)
                     
                     
                     Text("Name of Product")
                         .fontWeight(.bold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     VStack(alignment: .leading, spacing: 8) {
                         TextField("example: Apples", text: $name)
                             .padding()
-                            .background(Color.white.opacity(0.2))
+                            .background(.fill.tertiary)
                             .cornerRadius(12)
                     }.padding(8)
+                    
+                    //run check to get the product type
+                    if let productTypeCard = productVM.findProductType(for: product.productType ?? "") {
+                        //check the object found and only generate the view if guidance exists, since this is only produce scoped
+                        if (productTypeCard.pantryGuidance != nil || productTypeCard.fridgeGuidance != nil){
+                            GuidanceCardView(productType: productTypeCard)
+                        }
+                    }
                     
                     
                     Text("Quantity of Product")
                         .fontWeight(.bold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     HStack(spacing: 20) {
                         Button { quantity -= 1 } label: {
                             Image(systemName: "minus")
@@ -110,17 +115,17 @@ struct EditProductView: View {
                                         
                     Text("Category of Product")
                         .fontWeight(.bold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     Picker("Category", selection: $category) {
                         ForEach(ProductCategory.allCases, id: \.self) { category in
                             Text(category.rawValue.capitalized)
                         }
                     }
                     .pickerStyle(.menu)
-                    .tint(.white)
+                    .tint(.primary)
                     
                     Text("Expiry Date").fontWeight(.bold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
            
                     Button("Pick Date", systemImage: "calendar") {
                         showDatePicker = true
@@ -147,7 +152,7 @@ struct EditProductView: View {
                     }
                     Text("Expires: \(expiryDate.formatted(date: .abbreviated, time: .omitted))")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     
                     //Button to send the user inputted product to ProductViewModel
                     //                    Button("Save Product") {
@@ -197,7 +202,7 @@ struct EditProductView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.black)
+                        .background(Color("ProductListButton"))
                         .foregroundStyle(.white)
                         .clipShape(Capsule())
                         .disabled(!isFormValid || productVM.isSavingProduct)

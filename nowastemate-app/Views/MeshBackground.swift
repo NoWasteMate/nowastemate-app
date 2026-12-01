@@ -32,12 +32,14 @@ enum MeshPalette {
     case recipe
     case home
     case score(WasteRating?)
+    case family
+    case product
 
     // Asset colours so light mode stays softer than dark mode
     var colors: [Color] {
         switch self {
         case .recipe:
-            let base = Color("RecipeBackground")
+            let base = Color("MeshBackground")
             let glow = Color("RecipeGlow")
             let fadedGlow = Color("RecipeGlowFaded")
             return [
@@ -45,23 +47,47 @@ enum MeshPalette {
                 base, fadedGlow, base,
                 base, base, base
             ]
+          
         case .home:
-            let base = Color("RecipeBackground")
+            let base = Color("MeshBackground")
             let glow = Color("HomeGlow")
             let fadedGlow = Color("HomeGlowFaded")
+            return [
+                  base, glow, base,
+                  base, fadedGlow, base,
+                  base, base, base
+            ]
+          
+        //matching same styling as above
+        case .family:
+            let base = Color("MeshBackground")
+            let glow = Color("FamilyGlow")
+            let fadedGlow = Color("FamilyGlowFaded")
             return [
                 base, glow, base,
                 base, fadedGlow, base,
                 base, base, base
             ]
+
         case .score(let rating):
-            let base = Color("RecipeBackground")
+            let base = Color("MeshBackground")
             // No rating until enough products are marked, so it starts with Home's glow
             var glow = Color("HomeGlow")
             if let rating {
                 glow = Color(rating.colorName)
             }
             let fadedGlow = glow.opacity(0.4)
+            return [
+                base, glow, base,
+                base, fadedGlow, base,
+                base, base, base
+            ]
+
+        case .product:
+            let base =
+                Color("MeshBackground")
+            let glow = Color("ProductGlow")
+            let fadedGlow = Color("ProductGlowFaded")
             return [
                 base, glow, base,
                 base, fadedGlow, base,

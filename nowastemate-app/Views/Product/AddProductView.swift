@@ -56,11 +56,8 @@ struct AddProductView: View {
     
     var body: some View {
         ZStack {
-            LinearGradient(colors: [
-                Color("ProductListGradientPrimary"),
-                Color("ProductListGradientSecondary")
-            ], startPoint: .top, endPoint: .bottom)
-            .ignoresSafeArea()
+            MeshBackground(palette: .product)
+                .ignoresSafeArea()
 
             ScrollView {
                 VStack(spacing: 20) {
@@ -69,13 +66,13 @@ struct AddProductView: View {
                     
                     Text("Enter Item Details Below")
                         .font(.title.bold())
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .multilineTextAlignment(.center)
                     
                     
                     Text("Name of Product")
                         .fontWeight(.bold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     VStack(alignment: .leading, spacing: 8) {
                         TextField("example: Apples", text: $name)
                             .focused($nameIsFocused)
@@ -94,7 +91,7 @@ struct AddProductView: View {
                                 }
                             }
                             .padding()
-                            .background(Color.white.opacity(0.2))
+                            .background(.fill.tertiary)
                             .cornerRadius(12)
 
                         // Hidden for now
@@ -125,10 +122,17 @@ struct AddProductView: View {
                         ProductInsightCard(productInsight: productInsight)
                             .transition(.opacity)
                     }
+                    //run check to get the product type
+                    if let productTypeCard = productVM.findProductType(for: matchedTypeKey ?? "") {
+                        //check the object found and only generate the view if guidance exists, since this is only produce scoped
+                        if (productTypeCard.pantryGuidance != nil || productTypeCard.fridgeGuidance != nil){
+                            GuidanceCardView(productType: productTypeCard)
+                        }
+                    }
 
                     Text("Quantity of Product")
                         .fontWeight(.bold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     HStack(spacing: 20) {
                         Button { quantity -= 1 } label: {
                             Image(systemName: "minus")
@@ -170,7 +174,7 @@ struct AddProductView: View {
 //                    .tint(.white)
                     
                     Text("Expiry Date").fontWeight(.bold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     
                     HStack {
                         Button("Pick Date", systemImage: "calendar") {
@@ -269,7 +273,7 @@ struct AddProductView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.black)
+                    .background(Color("ProductListButton"))
                     .foregroundStyle(.white)
                     .clipShape(Capsule())
                     .padding(.horizontal)
@@ -303,6 +307,9 @@ struct AddProductView: View {
                 guard matchedTypeKey == newKey else { return }
                 productInsight = insight
             }
+            
+            
+            
         }
         // Cancels the previous wait whenever name changes, so only a pause in typing triggers a lookup
         // https://tanaschita.com/swiftui-responsive-race-free-debounce-search/

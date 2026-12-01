@@ -15,7 +15,7 @@ struct FAQView: View {
             
             //https://medium.com/push-2-prod/gradients-in-swiftui-e3481685cb9d
             //making it span entire screen
-            LinearGradient(gradient: Gradient(colors: [.familyViewLightGradient, .familyViewDarkGradient]), startPoint: .top, endPoint: .bottom)
+            MeshBackground(palette: .family)
                 .ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
@@ -24,10 +24,9 @@ struct FAQView: View {
                         //title
                         Text("Our FAQ")
                         //https://sarunw.com/posts/swiftui-text-font/
-                            .font(
-                                .largeTitle
-                                    .weight(.medium)
-                            )
+                        //https://www.compotui.com/components/texts/text-system-serif-variants
+                            .font(.largeTitle.weight(.medium))
+                            .fontDesign(.serif)
                             .foregroundColor(Color.baseText)
                             .frame(maxWidth: .infinity, alignment: .top)
                             .padding()
@@ -46,7 +45,7 @@ struct FAQView: View {
                     VStack(spacing: 25) {
                         
                         DisclosureGroup("What is NoWasteMate?") {
-                            Text("NoWasteMate was developed with the objective of helping every-day users manage groceries alongside their family, in an effort to reduce food waste")
+                            Text("NoWasteMate was developed with the objective of helping every-day users manage groceries alongside their family, in an effort to reduce food waste.")
                                 .padding()
                             
                         }
@@ -140,6 +139,19 @@ struct FAQView: View {
                             RoundedRectangle(cornerRadius: 10)
                                 .fill(Color.white.opacity(0.2)))
                         .foregroundStyle(Color.baseText)
+                        
+                        DisclosureGroup("How is Produce Guidance sourced?") {
+                            Text("Our guidance is sourced from the Department of Agriculture - USA. Here the FSIS (Food Safety and Inspection Service) provide a dataset with the guidance.")
+                                .padding()
+                            
+                        }
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(Color.white.opacity(0.2)))
+                        .foregroundStyle(Color.baseText)
+                        
 
                     }
                     

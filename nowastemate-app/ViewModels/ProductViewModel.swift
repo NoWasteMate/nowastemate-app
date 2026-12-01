@@ -257,6 +257,16 @@ class ProductViewModel: ObservableObject {
         }
         return key.capitalized
     }
+    //same as above, but instead return the whole product type so we can show the guidance
+    func findProductType(for key: String) -> ProductType? {
+        print("this ran")
+        if let match = productTypes.first(where: { $0.key == key }) {
+            print("successfully ran")
+            print(match)
+            return match
+        }
+        return nil
+    }
 
     func resolveProductType(for user: User, name: String, tags: [String]? = nil, completion: @escaping (String?) -> Void) {
         service.resolveProductType(user: user, name: name, tags: tags) { result in
@@ -410,29 +420,44 @@ class ProductViewModel: ObservableObject {
         }
     }
     
-    func markOutcome(for user: User, product: Product, outcome: ProductOutcome, wasteReason: WasteReason? = nil) {
+    func markOutcome(for user: User, product: Product, outcome: ProductOutcome, wasteReason: WasteReason? = nil, quantity: Int? = nil) {
         guard let id = product.id, !markingProductIds.contains(id) else { return }
         markingProductIds.insert(id)
 
-        service.markProductOutcome(user: user, product: product, outcome: outcome, wasteReason: wasteReason) { result in
+        service.markProductOutcome(user: user, product: product, outcome: outcome, wasteReason: wasteReason, quantity: quantity) { result in
             self.markingProductIds.remove(id)
 
             switch result {
-            case .success:
-                withAnimation
-                {
-                    self.products.removeAll { $0.id == id }
-                    self.familyProducts.removeAll { $0.id == id }
-                }
-                if let wasteReason {
-                    self.lastOutcomeMessage = "Marked as wasted · \(wasteReason.displayName)"
+            case .success(let remaining):
+                // "consumed" or "wasted" or "expired"
+                let label = wasteReason.map { "wasted - \($0.displayName)" } ?? outcome.rawValue
+                
+                if remaining > 0, let quantity {
+                    // partly marked: the row stays with what is left, and so does the expiry reminder
+                    withAnimation {
+                        if let i = self.products.firstIndex(where: { $0.id == id
+                        }) {
+                            self.products[i].quantity = remaining
+                        }
+                        if let i = self.familyProducts.firstIndex(where: {
+                            $0.id == id
+                        }) {
+                            self.familyProducts[i].quantity = remaining
+                        }
+                    }
+                    self.lastOutcomeMessage = "Marked \(quantity) of \(quantity + remaining) as \(label)"
                 } else {
-                    self.lastOutcomeMessage = "Marked as \(outcome.rawValue)"
+                    // whole product marked: same as today
+                    withAnimation {
+                        self.products.removeAll { $0.id == id }
+                        self.familyProducts.removeAll { $0.id == id }
+                    }
+                    self.lastOutcomeMessage = "Marked as \(label)"
+                    NotificationService.shared.cancel(product: product)
+                    
                 }
-                
-                NotificationService.shared.cancel(product: product)
-                
                 self.errorMessage = nil
+
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
                 self.lastOutcomeMessage = error.localizedDescription
@@ -445,7 +470,8 @@ class ProductViewModel: ObservableObject {
                         self.familyProducts.removeAll { $0.id == id }
                     }
                     NotificationService.shared.cancel(product: product)
-                case .notFound:
+                case .notFound, .notEnoughLeft:
+                    // the list is out of date (deleted, or a family member marked part of it):
                     self.loadProducts(for: user)
                     self.reloadCurrentScope(for: user)
                 default:

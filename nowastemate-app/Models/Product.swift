@@ -120,6 +120,21 @@ struct Product: Identifiable, Codable {
     // only filled in by the method of /getFamilyProducts
     var ownerId: String?
     var ownerName: String?
+    
+    // set by the backend on the finished copy of a partial mark
+    var splitFrom: String?
+}
+
+// nil fields are left out of the JSON, so no quantity = whole product
+struct ProductOutcomeUpdate: Encodable {
+    let outcome: ProductOutcome
+    let wasteReason: WasteReason?
+    let quantity: Int?
+}
+
+// the only response field the app reads
+struct ProductOutcomeResult: Decodable {
+    let remainingQuantity: Int
 }
 
 // reference: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/extensions/

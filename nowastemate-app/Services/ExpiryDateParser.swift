@@ -7,7 +7,6 @@
 
 //  References:
 //  NSRegularExpression: https://developer.apple.com/documentation/foundation/nsregularexpression
-// https://www.kodeco.com/30288/nsregularexpression-tutorial-and-cheat-sheet
 //  DateComponents.isValidDate: https://developer.apple.com/documentation/foundation/datecomponents/isvaliddate
 // https://developer.apple.com/videos/play/wwdc2022/10025/
 // https://inspection.canada.ca/en/food-labels/labelling/industry/date-markings-and-storage-instructions
@@ -19,9 +18,7 @@ import SwiftUI
 struct ExpiryCandidate: Identifiable, Equatable {
     var id: Date { date }
     let date: Date
-    let matchedText: String
     let score: Int
-    let isAmbiguous: Bool
 }
 
 enum ExpiryDateParser {
@@ -29,27 +26,25 @@ enum ExpiryDateParser {
     // finding the patterns
 
     // 2026-11-15, 2026/11/15, 2026.11.15
-    private static let isoRegex = makeRegex(#"\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b"#)
+    private static let isoRegex = #/\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b/#
 
     private static let monthCodes = ["JA", "FE", "MR", "AL", "MA", "JN", "JL", "AU", "SE", "OC", "NO", "DE"]
     
     // 2026 NO 15, 26 NO 15, NO 15 (year optional, Canadian YY MM DD order)
     // CFIA date markings: https://inspection.canada.ca/en/food-labels/labelling/industry/date-markings-and-storage-instructions
-    private static let monthCodeRegex = makeRegex(#"\b(?:(\d{4}|\d{2})\s+)?(JA|FE|MR|AL|MA|JN|JL|AU|SE|OC|NO|DE)\s+(\d{1,2})\b"#)
+    private static let monthCodeRegex = #/\b(?:(\d{4}|\d{2})\s+)?(JA|FE|MR|AL|MA|JN|JL|AU|SE|OC|NO|DE)\s+(\d{1,2})\b/#
     
     // 15/11/2026, 11/15/26, 15.11.26
-    private static let numericRegex = makeRegex(#"\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})\b"#)
+    private static let numericRegex = #/\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})\b/#
 
-    private static let expiryKeywordRegex = makeRegex(#"\b(EXP|EXPIRY|EXPIRES|BB|BBE|BEST BEFORE|BEST BY|USE BY|MEILLEUR AVANT)\b"#)
-    private static let packagedOnRegex = makeRegex(#"\b(PACKAGED ON|PACKED ON|EMBALLE LE|PKD|MFG|PROD|LOT)\b"#)
-
+    private static let expiryKeywordRegex = #/\b(EXP|EXPIRY|EXPIRES|BB|BBE|BEST BEFORE|BEST BY|USE BY|MEILLEUR AVANT)\b/#
+    private static let packagedOnRegex = #/\b(PACKAGED ON|PACKED ON|EMBALLE LE|PKD|MFG|PROD|LOT)\b/#
+    
     private enum Label { case expiry, packagedOn }
     
     private struct Match {
-        let text: String
-        let location: Int
+        let location: String.Index
         let date: Date
-        let isAmbiguous: Bool
         let yearWasMissing: Bool
     }
 
@@ -66,7 +61,8 @@ enum ExpiryDateParser {
         var found: [ExpiryCandidate] = []
         
         for (index, line) in normalized.enumerated() {
-            let labelAbove = index > 0 ? label(before: .max, in: normalized[index - 1]) : nil
+            let lineAbove = index > 0 ? normalized[index - 1] : ""
+            let labelAbove = label(before: lineAbove.endIndex, in: lineAbove)
             
             for match in matches(in: line, now: now, calendar: calendar) {
                 // the nearest label before the date on its own line, otherwise the line above
@@ -80,7 +76,7 @@ enum ExpiryDateParser {
                 if label == .expiry { score += 3 }
                 if label == .packagedOn { score -= 5 }
                 
-                found.append(ExpiryCandidate(date: match.date, matchedText: match.text, score: score, isAmbiguous: match.isAmbiguous))
+                found.append(ExpiryCandidate(date: match.date, score: score))
             }
         }
         
@@ -129,24 +125,28 @@ enum ExpiryDateParser {
     private static func matches(in line: String, now: Date, calendar: Calendar) -> [Match] {
         var result: [Match] = []
 
-        for r in results(isoRegex, in: line) {
-            guard let y = int(r, 1, line), let m = int(r, 2, line), let d = int(r, 3, line),
-                  let date = makeDate(year: y, month: m, day: d, calendar: calendar) else { continue }
-            result.append(Match(text: group(r, 0, line) ?? "", location: r.range.location, date: date, isAmbiguous: false, yearWasMissing: false))
+        for m in line.matches(of: isoRegex) {
+            guard let y = Int(m.1), let mo = Int(m.2), let d = Int(m.3),
+                  let date = makeDate(year: y, month: mo, day: d, calendar: calendar) else { continue }
+            
+            result.append(Match(location: m.range.lowerBound, date: date, yearWasMissing: false))
         }
         
-        for r in results(monthCodeRegex, in: line) {
-            guard let code = group(r, 2, line),
-                  let monthIndex = monthCodes.firstIndex(of: code),
-                  let day = int(r, 3, line) else { continue }
-            let year = int(r, 1, line)
-            let date = year.map { makeDate(year: fullYear($0), month: monthIndex + 1, day: day, calendar: calendar) } ?? nextOccurrence(month: monthIndex + 1, day: day, now: now, calendar: calendar)
+        for m in line.matches(of: monthCodeRegex) {
+            guard let monthIndex = monthCodes.firstIndex(of: String(m.2)),
+                  let day = Int(m.3) else { continue }
+            
+            let year = m.1.flatMap { Int($0) }
+            
+            let date = year.map { makeDate(year: fullYear($0), month: monthIndex + 1, day: day, calendar: calendar) }
+            ?? nextOccurrence(month: monthIndex + 1, day: day, now: now, calendar: calendar)
+            
             guard let date else { continue }
-            result.append(Match(text: group(r, 0, line) ?? "", location: r.range.location,date: date, isAmbiguous: false, yearWasMissing: year == nil))
+            result.append(Match(location: m.range.lowerBound, date: date, yearWasMissing: year == nil))
         }
         
-        for r in results(numericRegex, in: line) {
-            guard let a = int(r, 1, line), let b = int(r, 2, line), let y = int(r, 3, line) else {continue}
+        for m in line.matches(of: numericRegex) {
+            guard let a = Int(m.1), let b = Int(m.2), let y = Int(m.3) else { continue }
             // both numbers <= 12 (and different) means it could be read either way, so return both
             let readings: [(day: Int, month: Int)]
             if a <= 12 && b <= 12 && a != b {
@@ -160,7 +160,7 @@ enum ExpiryDateParser {
             }
             for reading in readings {
                 guard let date = makeDate(year: fullYear(y), month: reading.month, day: reading.day, calendar: calendar) else { continue }
-                result.append(Match(text: group(r, 0, line) ?? "", location: r.range.location, date: date, isAmbiguous: readings.count == 2, yearWasMissing: false))
+                result.append(Match(location: m.range.lowerBound, date: date, yearWasMissing: false))
             }
         }
 
@@ -170,22 +170,21 @@ enum ExpiryDateParser {
     // Labels section
 
     // the closest keyword before `location`; Int.max means "the last one on the line"
-    private static func label(before location: Int, in line: String) -> Label? {
-        let labels = results(expiryKeywordRegex, in: line).map { ($0.range.location, Label.expiry) }
-                   + results(packagedOnRegex, in: line).map { ($0.range.location, Label.packagedOn) }
+    private static func label(before location: String.Index, in line: String) -> Label? {
+        let labels = line.matches(of: expiryKeywordRegex).map { ($0.range.lowerBound, Label.expiry) }
+        + line.matches(of: packagedOnRegex).map { ($0.range.lowerBound, Label.packagedOn) }
         return labels.filter { $0.0 < location }.max(by: { $0.0 < $1.0 })?.1
     }
     
-    // nil = drop it (more than 10 years away, probably a lot number); +1 within 3 years; -2 if over 30 days old
+    // nil = drop it (more than 10 years away, probably a lot number); +1 if between today and 3 years
     private static func rangeScore(_ date: Date, now: Date, calendar: Calendar) -> Int? {
         guard let tooFar = calendar.date(byAdding: .year, value: 10, to: now),
               let tooOld = calendar.date(byAdding: .year, value: -10, to: now),
               date < tooFar, date > tooOld else { return nil }
-
+        
         let today = calendar.startOfDay(for: now)
-        if date >= today, let limit = calendar.date(byAdding: .year, value: 3, to: today), date <= limit { return 1 }
-        if let monthAgo = calendar.date(byAdding: .day, value: -30, to: today), date < monthAgo { return -2 }
-        return 0
+        let limit = calendar.date(byAdding: .year, value: 3, to: today) ?? today
+        return date >= today && date <= limit ? 1 : 0
     }
     
     // Dates section
@@ -209,25 +208,6 @@ enum ExpiryDateParser {
 
     private static func fullYear(_ year: Int) -> Int { year < 100 ? 2000 + year : year }
 
-    // functions for the regex statement above
-
-    // the patterns are constants, so a typo crashes right away while testing
-    private static func makeRegex(_ pattern: String) -> NSRegularExpression {
-        try! NSRegularExpression(pattern: pattern)
-    }
-
-    private static func results(_ regex: NSRegularExpression, in text: String) -> [NSTextCheckingResult] {
-        regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
-    }
-
-    private static func group(_ result: NSTextCheckingResult, _ index: Int, _ text: String) -> String? {
-        guard let range = Range(result.range(at: index), in: text) else { return nil }
-        return String(text[range])
-    }
-
-    private static func int(_ result: NSTextCheckingResult, _ index: Int, _ text: String) -> Int? {
-        group(result, index, text).flatMap { Int($0) }
-    }
 }
 
 #if DEBUG

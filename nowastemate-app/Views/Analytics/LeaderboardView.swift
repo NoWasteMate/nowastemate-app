@@ -24,7 +24,7 @@ struct LeaderboardView: View {
     
     var body: some View {
         ZStack {
-            LinearGradient(gradient: Gradient(colors: [.familyViewLightGradient, .familyViewDarkGradient]), startPoint: .top, endPoint: .bottom)
+            MeshBackground(palette: .family)
                 .ignoresSafeArea()
             if analyticsVM.familyLeaderboard != nil && !isAlone {
                 

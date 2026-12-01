@@ -28,7 +28,8 @@ struct JoinFamilyView: View {
             
             //https://medium.com/push-2-prod/gradients-in-swiftui-e3481685cb9d
             //making it span entire screen
-            LinearGradient(gradient: Gradient(colors: [.familyViewLightGradient,.familyViewDarkGradient]), startPoint: .top, endPoint: .bottom)
+            MeshBackground(palette: .family)
+                .ignoresSafeArea()
 
                 VStack(alignment: .leading, spacing: 24) {
                                         
@@ -36,6 +37,7 @@ struct JoinFamilyView: View {
                     Text("You’re not a Part of Any Family Yet")
                     //https://sarunw.com/posts/swiftui-text-font/
                         .font(.largeTitle)
+                        .fontDesign(.serif)
                         .bold()
                         .foregroundColor(Color.baseText)
                         .padding(.bottom, 20)

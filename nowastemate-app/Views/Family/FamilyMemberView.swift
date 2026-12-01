@@ -38,7 +38,7 @@ struct FamilyMemberView: View {
             
             //https://medium.com/push-2-prod/gradients-in-swiftui-e3481685cb9d
             //making it span entire screen
-            LinearGradient(gradient: Gradient(colors: [.familyViewLightGradient,.familyViewDarkGradient]), startPoint: .top, endPoint: .bottom)
+            MeshBackground(palette: .family)
                 .ignoresSafeArea()
             
             VStack(alignment: .leading, spacing: 10) {
@@ -46,6 +46,7 @@ struct FamilyMemberView: View {
                 HStack {
                     Text("Family Members")
                         .font(.largeTitle).bold()
+                        .fontDesign(.serif)
                         .foregroundColor(Color.baseText)
                     
                     Spacer()

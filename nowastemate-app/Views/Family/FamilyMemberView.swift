@@ -38,7 +38,7 @@ struct FamilyMemberView: View {
             
             //https://medium.com/push-2-prod/gradients-in-swiftui-e3481685cb9d
             //making it span entire screen
-            LinearGradient(gradient: Gradient(colors: [.familyViewLightGradient,.familyViewDarkGradient]), startPoint: .top, endPoint: .bottom)
+            MeshBackground(palette: .family)
                 .ignoresSafeArea()
             
             VStack(alignment: .leading, spacing: 10) {
@@ -46,6 +46,7 @@ struct FamilyMemberView: View {
                 HStack {
                     Text("Family Members")
                         .font(.largeTitle).bold()
+                        .fontDesign(.serif)
                         .foregroundColor(Color.baseText)
                     
                     Spacer()
@@ -74,7 +75,7 @@ struct FamilyMemberView: View {
                                     HStack (spacing: 4) {
                                         
                                         Text(familyVM.family?.title ?? "")
-                                            .font(.title)
+                                            .font(.title2)
                                             .foregroundColor(Color.baseText)
                                         
                                         if (familyVM.isOwner){
@@ -230,16 +231,10 @@ struct FamilyMemberView: View {
                             }
                             
                         }
-                        .padding()
-                        .background(
-                            RoundedRectangle(cornerRadius: 30)
-                                .fill(Color.white.opacity(0.1))
-                        )
-                        //https://www.reddit.com/r/SwiftUI/comments/1hjowlj/strokeborder_vs_stroke_can_you_explain_why_frame/
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 30)
-                                .strokeBorder(Color.baseText, lineWidth: 2)
-                        )
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(16)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                        .padding(.horizontal, 10)
                         .frame(height: UIScreen.main.bounds.height * 0.4)                             //https://stackoverflow.com/questions/61160039/swiftui-trying-to-keep-the-fullscreen-size-of-a-view-in-a-scrollview
                         
                         
@@ -287,10 +282,7 @@ struct FamilyMemberView: View {
                             }
                             //https://stackoverflow.com/questions/71744888/how-to-make-a-swiftui-view-with-rounded-corners-and-a-border
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .strokeBorder(Color.baseText, lineWidth: 2)
-                            )
+                            .glassEffect(.regular, in: .rect(cornerRadius: 12))
                             
                             
                             //https://www.devfright.com/how-to-add-tap-to-copy-with-uipasteboard-in-swiftui/
@@ -321,7 +313,7 @@ struct FamilyMemberView: View {
                                 .padding(.vertical, 12)
                                 .padding(.horizontal, 24)
                                 .background(Color.baseText)
-                                .cornerRadius(30)
+                                .cornerRadius(24)
                             }
                         }
                         
@@ -340,7 +332,7 @@ struct FamilyMemberView: View {
                                 .padding(.vertical, 12)
                                 .padding(.horizontal, 24)
                                 .background(Color.baseText)
-                                .cornerRadius(30)
+                                .cornerRadius(24)
                             }
                         }
                     }

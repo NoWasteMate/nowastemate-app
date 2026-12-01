@@ -49,7 +49,8 @@ struct SignUpView: View {
             
             //https://medium.com/push-2-prod/gradients-in-swiftui-e3481685cb9d
             //making it span entire screen
-            LinearGradient(gradient: Gradient(colors: [.familyViewLightGradient, .familyViewDarkGradient]), startPoint: .top, endPoint: .bottom)
+            MeshBackground(palette: .family)
+                .ignoresSafeArea()
             
             VStack(alignment: .leading, spacing: 24) {
 
@@ -60,6 +61,7 @@ struct SignUpView: View {
                             .largeTitle
                             .weight(.medium)
                         )
+                    .fontDesign(.serif)
                     .foregroundColor(Color.baseText)
                     .frame(maxWidth: .infinity, alignment: .center)
 

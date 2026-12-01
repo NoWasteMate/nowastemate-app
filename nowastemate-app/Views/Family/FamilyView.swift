@@ -20,7 +20,7 @@ struct FamilyView: View {
             
             //https://medium.com/push-2-prod/gradients-in-swiftui-e3481685cb9d
             //making it span entire screen
-            LinearGradient(gradient: Gradient(colors: [.familyViewLightGradient,.familyViewDarkGradient]), startPoint: .top, endPoint: .bottom)
+            MeshBackground(palette: .family)
                 .ignoresSafeArea()
 
             
@@ -40,6 +40,7 @@ struct FamilyView: View {
                     Text("Eliminate Waste as a Family")
                     //https://sarunw.com/posts/swiftui-text-font/
                         .font(.largeTitle)
+                        .fontDesign(.serif)
                         .bold()
                         .foregroundColor(Color.baseText)
                         .padding(.bottom, 20)
@@ -68,7 +69,7 @@ struct FamilyView: View {
                         .foregroundColor(Color.baseText)
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.inverseBaseText)
+                        .background(Color.familyGlowFaded)
                         .cornerRadius(30)
                         .bold()
                 }

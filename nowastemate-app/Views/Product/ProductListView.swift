@@ -98,11 +98,8 @@ struct ProductListView: View {
         NavigationStack{
             //Background Gradient
             ZStack {
-                LinearGradient(colors: [
-                    Color("ProductListGradientPrimary"),
-                    Color("ProductListGradientSecondary")
-                ], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
+                MeshBackground(palette: .product)
+                    .ignoresSafeArea()
                 
                 Spacer()
                 
@@ -117,7 +114,7 @@ struct ProductListView: View {
                     HStack {
                         Text("Grocery List")
                             .font(.largeTitle).bold()
-                            .foregroundColor(.white)
+                            .foregroundColor(.primary)
                         
                         Spacer()
                     }
@@ -128,7 +125,7 @@ struct ProductListView: View {
                         TextField("Search Products", text: $searchText)
                     }
                     .padding(12)
-                    .background(Color.white.opacity(0.3))
+                    .background(.fill.tertiary)
                     .clipShape(Capsule())
 
                     memberChips
@@ -158,7 +155,7 @@ struct ProductListView: View {
                                             }
                                         }
                                     }
-                                    .foregroundStyle(.white.opacity(0.9))
+                                    .foregroundStyle(.secondary)
                                 }
                             }
                         }
@@ -523,7 +520,7 @@ struct ProductListView: View {
             Text(title)
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 14).padding(.vertical, 6)
-                .background(productVM.scope == scope ? Color.white.opacity(0.4) : Color.white.opacity(0.15))
+                .background(productVM.scope == scope ? Color.primary.opacity(0.15) : Color.primary.opacity(0.05))
                 .clipShape(Capsule())
                 .opacity(isUnavailable ? 0.45 : 1)
         }
@@ -540,7 +537,7 @@ struct ProductListView: View {
                 // members only when there's someone to filter between
                 if productVM.scope == .family && sortedMembers.count > 1 {
                     Rectangle()
-                        .fill(Color.white.opacity(0.5))
+                        .fill(Color.primary.opacity(0.3))
                         .frame(width: 1, height: 20)
                         .padding(.horizontal, 4)
                     
@@ -561,8 +558,8 @@ struct ProductListView: View {
                 // reference for using a divider
                 .font(.caption.weight(.medium))
                 .padding(.horizontal, 12).padding(.vertical, 4)
-                .background(productVM.selectedMemberId == id ? Color.white.opacity(0.4) : Color.clear)
-                .overlay(Capsule().stroke(Color.white.opacity(0.5), lineWidth: 1))
+                .background(productVM.selectedMemberId == id ? Color.primary.opacity(0.15) : Color.clear)
+                .overlay(Capsule().stroke(Color.primary.opacity(0.3), lineWidth: 1))
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)

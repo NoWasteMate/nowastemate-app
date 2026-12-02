@@ -28,6 +28,9 @@ struct PasswordResetView: View {
         isValidEmailComplex(email)
     }
     
+    @State private var showSuccess: Bool = false
+    @State private var showError: Bool = false
+    
     var body: some View {
         
         ZStack {
@@ -84,6 +87,14 @@ struct PasswordResetView: View {
 
                     Button(!email.isEmpty ? "Request password reset" : "Enter Email"){
                         
+                        authVM.sendPasswordResetRequest(email: email)
+                        
+                        if (authVM.errorMessage == nil) {
+                            showSuccess = true
+                        } else {
+                            showError = true
+                        }
+                        email = ""
                     }
                         //https://www.avanderlee.com/swiftui/swiftui-alert-presenting/
                     
@@ -97,10 +108,17 @@ struct PasswordResetView: View {
                     //https://sarunw.com/posts/swiftui-button-disable/
                     .cornerRadius(30)
                         
-                    .alert("Error", isPresented: $authVM.loginError, actions: {
+                    .alert("Error", isPresented: $showError, actions: {
                         
                     }, message: {
-                        Text("Unable to Log In")
+                        Text(authVM.errorMessage ?? "Error")
+                    })
+                    //because of email protection in firebase auth, a success will trigger, even if we don't have the email on file.
+                    //https://medium.com/coffee-software/firebase-email-enumeration-enforcement-a-workaround-for-fetchsigninmethodsforemail-13a72a88f26e
+                    .alert("Success", isPresented: $showSuccess, actions: {
+                        
+                    }, message: {
+                        Text("If an email exists for this address, they will receive a reset link shortly.")
                     })
                     
                 }

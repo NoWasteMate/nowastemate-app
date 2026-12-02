@@ -33,6 +33,8 @@ struct LogInView: View {
         isValidEmailComplex(email)
     }
     
+    
+    
     var body: some View {
         
         ZStack {
@@ -98,6 +100,7 @@ struct LogInView: View {
                     label: {
                         Text("Forgot Password?")
                             .foregroundStyle(Color.baseText)
+                            .font(.footnote).underline()
                     }
 
                     Button(!isFormValid ? "Please enter your details" : isFormValid ? "Sign In" : "Please enter your details"){

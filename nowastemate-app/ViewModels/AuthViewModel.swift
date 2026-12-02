@@ -87,8 +87,6 @@ class AuthViewModel: ObservableObject {
     }
     
     func createUser(email: String, firstName: String, lastName: String, dietaryRestrictions: [DietaryRestrictions]) {
-        
-        
         authService.syncUser(email: email, firstName: firstName, lastName: lastName, dietaryRestrictions: dietaryRestrictions) { result in
                 switch result {
                 case .success(let success):
@@ -143,7 +141,19 @@ class AuthViewModel: ObservableObject {
                     }
                 }
                 
+        }
+    }
+    
+    func sendPasswordResetRequest(email: String) {
+        DispatchQueue.main.async {
+            self.authService.sendPasswordReset(email: email) { error in
+                if let error = error {
+                    print("Error resetting password:", error.localizedDescription)
+                    self.errorMessage = error.localizedDescription
+                    return
+                }
             }
+        }
     }
 }
     

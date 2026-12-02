@@ -8,7 +8,7 @@
 // Firebase auth uses main thread, documentation recoomends callbacks. https://stackoverflow.com/questions/67941742/when-should-i-do-user-interface-work-on-the-main-thread-while-using-firebase
 // Information on Firebase Auth Tokens: https://firebase.google.com/docs/auth/users#auth_tokens
 // Retrieval of token code reference https://firebase.google.com/docs/auth/admin/verify-id-tokens#retrieve_id_tokens_on_clients
-
+//https://medium.com/@kalidoss.shanmugam/swift-completion-handlers-an-overview-bd6e62251f1d
 import Foundation
 import FirebaseAuth
 
@@ -241,6 +241,18 @@ struct AuthService {
             
         }
         
-    }}
+    }
+    //
+    func sendPasswordReset(email: String, completion: @escaping (Error?) -> Void){
+        Auth.auth().sendPasswordReset(withEmail: email) { error in
+            if let error = error {
+                completion(error)
+                print(error)
+                return
+            }
+            completion(nil)
+        }
+    }
+}
 
 

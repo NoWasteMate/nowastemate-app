@@ -54,6 +54,11 @@ struct AddProductView: View {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
     
+    // true when the typed or scanned product is produce, so the expiry date controls are hidden
+    private var isProduce: Bool {
+        category == .produce || productVM.findProductType(for: matchedTypeKey ?? "")?.category == .produce
+    }
+    
     var body: some View {
         ZStack {
             MeshBackground(palette: .product)
@@ -173,74 +178,75 @@ struct AddProductView: View {
 //                    .pickerStyle(.menu)
 //                    .tint(.white)
                     
-                    Text("Expiry Date").fontWeight(.bold)
-                        .foregroundStyle(.primary)
-                    
-                    HStack {
-                        Button("Pick Date", systemImage: "calendar") {
-                            showDatePicker = true
-                        }
-                        .padding()
-                        .background(.regularMaterial)
-                        .foregroundStyle(.primary)
-                        .clipShape(Capsule())
-                        .sheet(isPresented: $showDatePicker) {
-                            NavigationStack {
-                                DatePicker("Expiry Date", selection: $expiryDate, displayedComponents: .date)
-                                    .datePickerStyle(.graphical)
-                                    .padding()
-                                    .navigationTitle("Expiry Date")
-                                    .navigationBarTitleDisplayMode(.inline)
-                                    .toolbar {
-                                        ToolbarItem(placement: .confirmationAction) {
-                                            Button("Done") {
-                                                isExpiryScanned = false
-                                                showDatePicker = false
+                    if !isProduce {
+                        Text("Expiry Date").fontWeight(.bold)
+                            .foregroundStyle(.primary)
+                        
+                        HStack {
+                            Button("Pick Date", systemImage: "calendar") {
+                                showDatePicker = true
+                            }
+                            .padding()
+                            .background(.regularMaterial)
+                            .foregroundStyle(.primary)
+                            .clipShape(Capsule())
+                            .sheet(isPresented: $showDatePicker) {
+                                NavigationStack {
+                                    DatePicker("Expiry Date", selection: $expiryDate, displayedComponents: .date)
+                                        .datePickerStyle(.graphical)
+                                        .padding()
+                                        .navigationTitle("Expiry Date")
+                                        .navigationBarTitleDisplayMode(.inline)
+                                        .toolbar {
+                                            ToolbarItem(placement: .confirmationAction) {
+                                                Button("Done") {
+                                                    isExpiryScanned = false
+                                                    showDatePicker = false
+                                                }
                                             }
                                         }
-                                    }
+                                }
                             }
+                            
+                            Button("Scan Date", systemImage: "text.viewfinder") {
+                                showExpiryScanner = true
+                            }
+                            .padding()
+                            .background(.regularMaterial)
+                            .foregroundStyle(.primary)
+                            .clipShape(Capsule())
+                            .fullScreenCover(isPresented: $showExpiryScanner) {
+                                ExpiryScanView(onConfirm: applyScannedDate)
+                            }
+                            
                         }
                         
-                        Button("Scan Date", systemImage: "text.viewfinder") {
-                            showExpiryScanner = true
-                        }
-                        .padding()
-                        .background(.regularMaterial)
-                        .foregroundStyle(.primary)
-                        .clipShape(Capsule())
-                        .fullScreenCover(isPresented: $showExpiryScanner) {
-                            ExpiryScanView(onConfirm: applyScannedDate)
-                        }
+                        Text("Expires: \(expiryDate.formatted(date: .abbreviated, time: .omitted))\(isExpiryScanned ? " · Scanned" : "")")
+                        //Button to send the user inputted product to ProductViewModel
+                        //                    Button("Save Product") {
+                        //                        guard let user = authVM.user else { return }
+                        //                        
+                        //                        let userInputtedProduct = Product(name: name, quantity: quantity, createdAt: "", category: category)
+                        //                        
+                        //                        productVM.addProducts(for: user, product: userInputtedProduct)
+                        //                    }
                         
+                        //                    Text("Image").fontWeight(.bold)
+                        //                        .foregroundStyle(.white)
+                        //
+                        //                    Button {
+                        //                        // no photo coded in yet. Just UI preparation
+                        //                    } label: {
+                        //                        Label("Add Photo of Product", systemImage: "camera")
+                        //                            .frame(maxWidth: .infinity)
+                        //                    }
+                        //                    .padding()
+                        //                    .background(Color.white)
+                        //                    .foregroundStyle(.black)
+                        //                    .clipShape(Capsule())
+                        //                    .padding(.horizontal)
+                        //
                     }
-                    
-                    Text("Expires: \(expiryDate.formatted(date: .abbreviated, time: .omitted))\(isExpiryScanned ? " · Scanned" : "")")
-                    //Button to send the user inputted product to ProductViewModel
-//                    Button("Save Product") {
-//                        guard let user = authVM.user else { return }
-//                        
-//                        let userInputtedProduct = Product(name: name, quantity: quantity, createdAt: "", category: category)
-//                        
-//                        productVM.addProducts(for: user, product: userInputtedProduct)
-//                    }
-                    
-//                    Text("Image").fontWeight(.bold)
-//                        .foregroundStyle(.white)
-//
-//                    Button {
-//                        // no photo coded in yet. Just UI preparation
-//                    } label: {
-//                        Label("Add Photo of Product", systemImage: "camera")
-//                            .frame(maxWidth: .infinity)
-//                    }
-//                    .padding()
-//                    .background(Color.white)
-//                    .foregroundStyle(.black)
-//                    .clipShape(Capsule())
-//                    .padding(.horizontal)
-//
-                    
                     if let error = productVM.errorMessage {
                         Text(error)
                             .font(.footnote)

@@ -140,6 +140,11 @@ struct GlassCardCarousel: View{
 
 struct GeneratedRecipeList: View {
     @EnvironmentObject var recipeVM: RecipeViewModel
+    @EnvironmentObject var authVM: AuthViewModel
+
+    @State private var feedbackRecipe: Recipe?
+    @State private var recipeToDelete: Recipe?
+    @State private var showDeleteConfirm = false
 
     private let gridSpacing: CGFloat = 12
 
@@ -158,10 +163,39 @@ struct GeneratedRecipeList: View {
                     }
                     // Stops the link tinting the card text blue
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        Button("Edit", systemImage: "pencil") {
+                        }
+
+                        Button("I Made This", systemImage: "fork.knife") {
+                            feedbackRecipe = recipe
+                        }
+
+                        Button("Delete", systemImage: "trash", role: .destructive) {
+                            recipeToDelete = recipe
+                            showDeleteConfirm = true
+                        }
+                    }
                 }
             }
             // Same 20 as the title so every edge lines up
             .padding(.horizontal, 20)
+            .sheet(item: $feedbackRecipe) { recipe in
+                RecipeFeedbackSheet(recipe: recipe)
+            }
+            .alert("Delete this recipe?", isPresented: $showDeleteConfirm) {
+                Button("Delete", role: .destructive) {
+                    if let user = authVM.user {
+                        if let recipe = recipeToDelete {
+                            recipeVM.deleteRecipe(for: user, recipe: recipe)
+                        }
+                    }
+                    recipeToDelete = nil
+                }
+                Button("Cancel", role: .cancel) {
+                    recipeToDelete = nil
+                }
+            }
         }
     }
 }
@@ -257,7 +291,7 @@ struct ListGlassCard: View {
         // Stretches to the tallest card in the row so both line up
         .frame(maxHeight: .infinity, alignment: .top)
         .clipShape(.rect(cornerRadius: 24))
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
     }
 
     private func icon(for category: RecipeCategory?) -> String {

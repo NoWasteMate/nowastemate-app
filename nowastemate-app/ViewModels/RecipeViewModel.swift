@@ -19,6 +19,7 @@ final class RecipeViewModel: ObservableObject {
     var suggestedRecipes: [Recipe] = []
     // only false until the first load so reloads don't blank the list. Aligned with hasLoadedProducts now
     var hasLoadedRecipes = false
+    var hasLoadedSuggestedRecipes = false
     // Spins just the Generate button
     var isGenerating = false
     var isSavingFeedback = false
@@ -79,6 +80,7 @@ final class RecipeViewModel: ObservableObject {
                     // Empty list hides the row
                     self.suggestedRecipes = []
                 }
+                self.hasLoadedSuggestedRecipes = true
             }
         }
     }
@@ -120,6 +122,7 @@ final class RecipeViewModel: ObservableObject {
         recipes = []
         suggestedRecipes = []
         hasLoadedRecipes = false
+        hasLoadedSuggestedRecipes = false
         isGenerating = false
         isSavingFeedback = false
         errorMessage = nil

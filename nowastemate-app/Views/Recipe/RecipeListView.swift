@@ -76,16 +76,18 @@ struct RecipeListView: View {
                     // Keeps the button above the tab bar while the list scrolls
                     // https://developer.apple.com/documentation/swiftui/view/safeareainset(edge:alignment:spacing:content:)
                     .safeAreaInset(edge: .bottom) {
-                        GenerateRecipeButton(isLoading: recipeVM.isGenerating) { showGenerateSheet = true }
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                            .padding(.horizontal)
-                            .padding(.bottom, 8)
+                        GenerateRecipeButton(isLoading: recipeVM.isGenerating, searchText: searchQuery) { showGenerateSheet = true }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.horizontal)
+                        .padding(.bottom, 8)
                     }
                 }
             }
         }
         .sheet(isPresented: $showGenerateSheet) {
-            GenerateRecipeSheet()
+            
+            // NOTE: Tried saving it to its own state on tap first but the sheet opened before it updated and showed nothing
+            GenerateRecipeSheet(dishIdea: searchQuery)
         }
         .onAppear(){
             // Recipes store the productIds they were generated from, so the inventory has to be current
@@ -103,25 +105,44 @@ struct RecipeListView: View {
 // Glass to match the tab bar below it
 struct GenerateRecipeButton: View {
     let isLoading: Bool
+    let searchText: String
     let action: () -> Void
 
+    // Standard floating button size. Static so the product list buttons can use it later
+    static let size: CGFloat = 56
+    // Longest search shown on the pill. The sheet still gets the whole thing
+    private let maxShownSearchLength = 30
+
     var body: some View {
+        let shownSearch = searchText.count > maxShownSearchLength ? searchText.prefix(maxShownSearchLength).trimmingCharacters(in: .whitespaces) + "…" : searchText
+
         Button(action: action) {
             Group {
                 if isLoading {
                     ProgressView()
+                } else if !searchText.isEmpty {
+                    // Grows into a pill while searching so it's clear what it will make
+                    Label {
+                        Text("Generate “\(shownSearch)”")
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
+                    } icon: {
+                        Image(systemName: "sparkles")
+                    }
+                    // Only the pill gets side padding so the round button doesn't stretch into an oval
+                    .padding(.horizontal, 16)
                 } else {
                     Label("Generate Recipe", systemImage: "sparkles")
                         .labelStyle(.iconOnly)
-                        .font(.title3)
-                        .fontWeight(.semibold)
                 }
             }
-            .frame(width: 28, height: 28) // Same size in both states so the button doesn't resize
-            .padding(12)
-            // Dark tint so it doesn't wash out over the photos scrolling under it
+            // Same font used in both so the icon doesn't shrink when it grows into the pill
+            .font(.title3.weight(.semibold))
+            // Never narrower than it is tall so it stays round when not searching
+            .frame(minWidth: Self.size)
+            .frame(height: Self.size)
             // Glass button style only takes a tint from iOS 26.1 so the effect goes on directly
-            .glassEffect(.regular.tint(.black.opacity(0.5)).interactive(), in: .circle)
+            .glassEffect(.regular.tint(Color("RecipeGlow").opacity(0.6)).interactive(), in: .capsule)
         }
         .buttonStyle(.plain)
         .disabled(isLoading)

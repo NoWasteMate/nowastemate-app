@@ -14,5 +14,6 @@ struct GenerateRecipeRequest: Codable {
     var maxTotalTime: Int?
     var servings: Int?
     var expiringFirst: Bool
+    var dishIdea: String?
 
 }

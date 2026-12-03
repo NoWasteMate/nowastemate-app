@@ -24,6 +24,8 @@ class AuthViewModel: ObservableObject {
     @Published var userInfo: UserInfo? = nil
     @Published var newDietaryRestrictions: [DietaryRestrictions] = []
     
+    @Published var resetStatus: String = ""
+    
     var productVM: ProductViewModel?
 
     
@@ -146,12 +148,15 @@ class AuthViewModel: ObservableObject {
     
     func sendPasswordResetRequest(email: String) {
         DispatchQueue.main.async {
+            self.resetStatus = ""
             self.authService.sendPasswordReset(email: email) { error in
                 if let error = error {
                     print("Error resetting password:", error.localizedDescription)
-                    self.errorMessage = error.localizedDescription
+                    self.resetStatus = error.localizedDescription
                     return
                 }
+                
+                self.resetStatus = "Success"
             }
         }
     }

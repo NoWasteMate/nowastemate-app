@@ -89,15 +89,9 @@ struct PasswordResetView: View {
                         
                         authVM.sendPasswordResetRequest(email: email)
                         
-                        if (authVM.errorMessage == nil) {
-                            showSuccess = true
-                        } else {
-                            showError = true
-                        }
                         email = ""
                     }
                         //https://www.avanderlee.com/swiftui/swiftui-alert-presenting/
-                    
                     
                     .foregroundColor(!email.isEmpty ? Color.baseText : Color.baseText.opacity(0.5) )
                     .frame(maxWidth: .infinity)
@@ -111,7 +105,7 @@ struct PasswordResetView: View {
                     .alert("Error", isPresented: $showError, actions: {
                         
                     }, message: {
-                        Text(authVM.errorMessage ?? "Error")
+                        Text(authVM.resetStatus)
                     })
                     //because of email protection in firebase auth, a success will trigger, even if we don't have the email on file.
                     //https://medium.com/coffee-software/firebase-email-enumeration-enforcement-a-workaround-for-fetchsigninmethodsforemail-13a72a88f26e
@@ -122,6 +116,16 @@ struct PasswordResetView: View {
                     })
                     
                 }
+                .onChange(of: authVM.resetStatus){
+                    if (authVM.resetStatus) != "" {
+                        if (authVM.resetStatus == "Success"){
+                            showSuccess = true
+                        } else {
+                            showError = true
+                        }
+                    }
+                }
+                
                 //https://stackoverflow.com/questions/65202061/swiftui-apply-background-color-to-rounded-rectangle
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)

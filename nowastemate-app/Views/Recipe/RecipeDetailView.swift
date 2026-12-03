@@ -79,7 +79,6 @@ struct RecipeDetailView: View {
                             StatView(systemImage: "timer", value: "\(recipe.prepTime) min", label: "Prep")
                             StatView(systemImage: "flame", value: "\(recipe.cookTime) min", label: "Cook")
                             StatView(systemImage: "person.2", value: "\(recipe.servings)", label: "Serves")
-                            StatView(systemImage: "chart.bar", value: recipe.difficulty.capitalized, label: "Level")
                         }
                         .padding(.vertical, 12)
                         .frame(maxWidth: .infinity)

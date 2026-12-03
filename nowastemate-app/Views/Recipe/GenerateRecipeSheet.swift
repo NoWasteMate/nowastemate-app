@@ -22,7 +22,6 @@ struct GenerateRecipeSheet: View {
 
     // nil means Any
     @State private var mealType: RecipeCategory?
-    @State private var difficulty: RecipeDifficulty?
     @State private var maxTotalTime: Double = 45
     @State private var servings = 2
     @State private var prioritiseExpiring = true
@@ -259,16 +258,6 @@ struct GenerateRecipeSheet: View {
                 }
                 .padding(.vertical, 8)
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Difficulty")
-                    Picker("Difficulty", selection: $difficulty) {
-                        Text("Any").tag(RecipeDifficulty?.none)
-                        ForEach(RecipeDifficulty.allCases, id: \.self) { Text($0.rawValue.capitalized).tag(Optional($0)) }
-                    }
-                    .pickerStyle(.segmented)
-                }
-                .padding(.vertical, 12)
-
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text("Total time")
@@ -331,7 +320,6 @@ struct GenerateRecipeSheet: View {
                 let request = GenerateRecipeRequest(
                     productIds: Array(selected),
                     mealType: mealType,
-                    difficulty: difficulty,
                     maxTotalTime: Int(maxTotalTime),
                     servings: servings,
                     expiringFirst: prioritiseExpiring

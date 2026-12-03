@@ -222,7 +222,6 @@ extension Recipe {
             prepTime: 10,
             cookTime: 25,
             servings: 2,
-            difficulty: "easy",
             ingredientsUsed: 4,
             ingredients: [],
             instructions: [],
@@ -241,7 +240,6 @@ extension Recipe {
             prepTime: 10,
             cookTime: 20,
             servings: 2,
-            difficulty: "easy",
             ingredientsUsed: 3,
             ingredients: [
                 Ingredient(name: "Pasta", quantity: 200, unit: "g"),

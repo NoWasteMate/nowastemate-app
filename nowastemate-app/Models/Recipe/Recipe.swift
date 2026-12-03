@@ -19,12 +19,6 @@ enum RecipeCategory: String, Codable {
     case general
 }
 
-enum RecipeDifficulty: String, Codable, CaseIterable {
-    case easy
-    case medium
-    case hard
-}
-
 struct Recipe: Codable, Identifiable {
     let id: String
     let recipeName: String
@@ -32,7 +26,6 @@ struct Recipe: Codable, Identifiable {
     let prepTime: Int
     let cookTime: Int
     let servings: Int
-    let difficulty: String
     let ingredientsUsed: Int
     let ingredients: [Ingredient]
     let instructions: [String]

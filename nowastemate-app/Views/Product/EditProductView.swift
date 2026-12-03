@@ -195,7 +195,9 @@ struct EditProductView: View {
                             updatedProduct.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
                             updatedProduct.quantity = quantity
                             updatedProduct.category = category
-                            updatedProduct.dateExpiration = ISO8601DateFormatter().string(from: expiryDate)
+                            if category != .produce {
+                                updatedProduct.dateExpiration = ISO8601DateFormatter().string(from: expiryDate)
+                            }
 
                             productVM.editProduct(for: user, product: updatedProduct) {
                                 dismiss()

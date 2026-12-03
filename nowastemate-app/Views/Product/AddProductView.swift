@@ -268,7 +268,7 @@ struct AddProductView: View {
                             name: trimmedName,
                             quantity: quantity,
                             createdAt: "",
-                            dateExpiration: ISO8601DateFormatter().string(from: expiryDate),
+                            dateExpiration: isProduce ? nil :  ISO8601DateFormatter().string(from: expiryDate),
                             category: category,
                             categoryTags: categoryTags
                         )

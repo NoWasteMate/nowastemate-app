@@ -641,7 +641,12 @@ struct ProductRowView: View {
                     .lineLimit(1)
                 
                 HStack(spacing: 8) {
+                    
                     ExpiryLabel(product: product)
+                    
+                    DatePill(product: product)
+                        .lineLimit(1)
+                        .fixedSize()
                     
                     // Outlined like the quantity so it doesn't read as another expiry date
                     if let wasteRisk {
@@ -651,10 +656,10 @@ struct ProductRowView: View {
                             .padding(.horizontal, 6)
                             .overlay(Capsule().stroke(riskColor(wasteRisk), lineWidth: 1))
                     }
-                    
-                    if let ownerLabel {
-                        OwnerBadge(name: ownerLabel, color: ownerColor)
-                    }
+                }
+                
+                if let ownerLabel {
+                    OwnerBadge(name: ownerLabel, color: ownerColor)
                 }
             }
             
@@ -830,6 +835,37 @@ struct OwnerBadge: View {
                 .foregroundStyle(Color("ProductRowSecondaryText"))
         }
     }
+}
+
+// "Added Nov 26" for produce, "Exp Dec 5" for everything else
+// nothing if there's no date
+private struct DatePill: View {
+    var product: Product
+    
+    var body: some View {
+        if let text {
+            Text(text)
+                .font(.caption2.weight(.medium))
+                .foregroundColor(Color("ProductRowSecondaryText"))
+                .padding(.horizontal, 6)
+                .overlay(Capsule().stroke(Color("ProductRowQuantityBorder"), lineWidth: 1))
+        }
+    }
+    
+    private var text: String? {
+        if product.category == .produce, let added = product.addedDate {
+            return "Added \(shortened(added))"
+        }
+        if let expiry = product.expiryDate {
+            return "Exp \(shortened(expiry))"
+        }
+        return nil
+    }
+    
+    private func shortened(_ date: Date) -> String {
+        date.formatted(.dateTime.month(.abbreviated).day())
+    }
+    
 }
 
 // reference: https://developer.apple.com/documentation/swiftui/viewbuilder

@@ -28,7 +28,6 @@ import SwiftUI
 import Foundation
 import FirebaseAuth
 
-
 struct ProductListView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var dataScannerVM: CameraViewModel
@@ -41,7 +40,7 @@ struct ProductListView: View {
     @State private var img = UIImage()
     @State private var showCamera = false
     @State private var prepPicture = false
-    @State private var classifications: [String]? = nil
+    @State private var classifications: [Prediction]? = nil
     @State private var showProduceAlert = false
     @State private var showTips = false
     
@@ -261,7 +260,7 @@ struct ProductListView: View {
             .fullScreenCover(isPresented: $prepPicture, onDismiss: {
                 
                 //get the classification
-                guard let classifiedProduce: [String] = dataScannerVM.getClassification(img: img) else { return }
+                guard let classifiedProduce: [Prediction] = dataScannerVM.getClassification(img: img) else { return }
                 classifications = classifiedProduce
                 //reset image to prevent edge cases where user cancels and it tried to reclassify
                 img = UIImage()
@@ -280,86 +279,44 @@ struct ProductListView: View {
                 
                 //present user with the top3 classifications, then have user select the correct one.
                 //this can later be used to track when we do not get it right
-                
                 //placeholder for the classification, as alert loads before we populate the data.
-                Button("\(classifications?[0].capitalized ?? "Placeholder")") {
+                Button("\(classifications?[0].label ?? "Placeholder")") {
                     
                     //cant find the produce in the dict
                     //this should never happen but setting it up just in case
-                    guard let recommendedDate = productVM.produceExpectedExpiry[classifications![0]] else {
-                        productVM.produce = Product(name: classifications![0].capitalized, quantity: 1, createdAt: "", category: ProductCategory.produce)
-                        showProduceClassification = true
-                        return
-                    }
-                    //https://www.appsdeveloperblog.com/add-days-months-or-years-to-current-date-in-swift/
-                    //getting current date, then adding the expected amount of dates based on the dict in productvm, then loading it
-                    let currentDate = Date()
-                    var dateComponent = DateComponents()
-                    dateComponent.day = recommendedDate
-                    let futureDate = Calendar.current.date(byAdding: dateComponent, to: currentDate)
-                    //https://www.donnywals.com/formatting-dates-in-swift-using-date-formatstyle-on-ios-15/
-                    let formatted = futureDate!.formatted(.iso8601)
+                    
                     
                     guard let user = authVM.user else { return }
 
                     //set up the post call with the expected produce and what was actually picked
-                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0], chosenProduce: classifications![0]))
+                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0].label, chosenProduce: classifications![0].label))
                     
-                    productVM.produce = Product(name: classifications![0].capitalized, quantity: 1, createdAt: "", dateExpiration: formatted, category: ProductCategory.produce)
+                    productVM.produce = Product(name: classifications![0].label.capitalized, quantity: 1, createdAt: "", category: ProductCategory.produce)
                     showProduceClassification = true
                     
                 }
                 .keyboardShortcut(.defaultAction)
                 
-                Button("Alternative - \(classifications?[1].capitalized ?? "Placerholder")") {
-                    
-                    //cant find the produce in the dict
-                    //this should never happen but setting it up just in case
-                    guard let recommendedDate = productVM.produceExpectedExpiry[classifications![1]] else {
-                        productVM.produce = Product(name: classifications![1].capitalized, quantity: 1, createdAt: "", category: ProductCategory.produce)
-                        showProduceClassification = true
-                        return
-                    }
-                    //https://www.appsdeveloperblog.com/add-days-months-or-years-to-current-date-in-swift/
-                    //getting current date, then adding the expected amount of dates based on the dict in productvm, then loading it
-                    let currentDate = Date()
-                    var dateComponent = DateComponents()
-                    dateComponent.day = recommendedDate
-                    let futureDate = Calendar.current.date(byAdding: dateComponent, to: currentDate)
-                    
-                    let formatted = futureDate!.formatted(.iso8601)
+                Button("Alternative - \(classifications?[1].label ?? "Placerholder")") {
                     
                     guard let user = authVM.user else { return }
+
+                    //set up the post call with the expected produce and what was actually picked
+                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0].label, chosenProduce: classifications![1].label))
                     
-                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0], chosenProduce: classifications![1]))
-                    
-                    productVM.produce = Product(name: classifications![1].capitalized, quantity: 1, createdAt: "", dateExpiration: formatted, category: ProductCategory.produce)
+                    productVM.produce = Product(name: classifications![1].label.capitalized, quantity: 1, createdAt: "", category: ProductCategory.produce)
                     showProduceClassification = true
                     
                 }
                 
-                Button("Alternative - \(classifications?[2].capitalized ?? "Placerholder")") {
-                    //cant find the produce in the dict
-                    //this should never happen but setting it up just in case
-                    guard let recommendedDate = productVM.produceExpectedExpiry[classifications![2]] else {
-                        productVM.produce = Product(name: classifications![2].capitalized, quantity: 1, createdAt: "", category: ProductCategory.produce)
-                        showProduceClassification = true
-                        return
-                    }
-                    //https://www.appsdeveloperblog.com/add-days-months-or-years-to-current-date-in-swift/
-                    //getting current date, then adding the expected amount of dates based on the dict in productvm, then loading it
-                    let currentDate = Date()
-                    var dateComponent = DateComponents()
-                    dateComponent.day = recommendedDate
-                    let futureDate = Calendar.current.date(byAdding: dateComponent, to: currentDate)
-                    
-                    let formatted = futureDate!.formatted(.iso8601)
+                Button("Alternative - \(classifications?[2].label ?? "Placerholder")") {
                     
                     guard let user = authVM.user else { return }
 
-                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0], chosenProduce: classifications![2]))
+                    //set up the post call with the expected produce and what was actually picked
+                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0].label, chosenProduce: classifications![2].label))
                     
-                    productVM.produce = Product(name: classifications![2].capitalized, quantity: 1, createdAt: "", dateExpiration: formatted, category: ProductCategory.produce)
+                    productVM.produce = Product(name: classifications![2].label.capitalized, quantity: 1, createdAt: "", category: ProductCategory.produce)
                     showProduceClassification = true
 
                 }
@@ -367,7 +324,7 @@ struct ProductListView: View {
                 Button("None of the above", role: .destructive) {
                     guard let user = authVM.user else { return }
 
-                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0], chosenProduce: "other"))
+                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0].label, chosenProduce: "other"))
                     
                     productVM.produce = nil
                     showProduceClassification = true

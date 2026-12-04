@@ -100,7 +100,7 @@ final class CameraViewModel: ObservableObject {
         }
     }
     
-    func getClassification(img: UIImage) -> [String]? {
+    func getClassification(img: UIImage) -> [Prediction]? {
         
         do {
             let classification = try classificationService.classifyProduce(img)

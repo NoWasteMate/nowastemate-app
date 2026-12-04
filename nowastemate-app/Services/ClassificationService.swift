@@ -47,7 +47,7 @@ struct ClassificationService {
     // Still images
     //https://developer.apple.com/documentation/vision/vnclassificationobservation?changes=_2&language=objc
     //classify picutre and return a string
-    func classifyProduce(_ image: UIImage) throws -> [String]? {
+    func classifyProduce(_ image: UIImage) throws -> [Prediction]? {
         //reads images cgImage - low level version of image for processing
         guard let cg = image.cgImage else { return nil }
         //create request
@@ -65,16 +65,15 @@ struct ClassificationService {
         let results = (request.results as? [VNClassificationObservation]) ?? []
         //sorts them by percentage value
         let sorted  = results.sorted { $0.confidence > $1.confidence }
-        let top3    = sorted.prefix(3).map {"\($0.identifier)"}
+        //add the three as objects to show in view and be able to pass the confidence
+        let top3 : [Prediction] = [
+            Prediction(label: sorted[0].identifier, confidence: Double(sorted[0].confidence)),
+            Prediction(label: sorted[1].identifier, confidence: Double(sorted[1].confidence)),
+            Prediction(label: sorted[2].identifier, confidence: Double(sorted[2].confidence))
+        ]
         
-        print(top3)
-
-        //top 5 most probably classifications
-        //let top5    = sorted.prefix(5).map { "\($0.identifier)=\(Int($0.confidence * 100))%" }
         
-        
-        
-        //returning the name of the classification label
+        //returning the objects
         return top3
     }
 }

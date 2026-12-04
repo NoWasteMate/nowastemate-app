@@ -12,4 +12,7 @@ struct ProduceItem: Codable {
     var chosenProduce: String
     var createdBy: String?
     var createdAt: Date?
+    var predictedConfidence: Double
+    //want to avoid sending when user picks other, so we do not skew data
+    var chosenConfidence: Double?
 }

@@ -157,7 +157,7 @@ struct PreviewAnalyticsService: AnalyticsServiceProtocol {
     }
     
     func postPickedProduce(user: User, produceItem: ProduceItem, completionHandler: @escaping (Result<ProduceItem, Error>) -> Void){
-        completionHandler(.success(ProduceItem(predictedProduce: "apple", chosenProduce: "banana")))
+        completionHandler(.success(ProduceItem(predictedProduce: "apple", chosenProduce: "banana", predictedConfidence: 0.80, chosenConfidence: 0.15)))
     }
 }
 

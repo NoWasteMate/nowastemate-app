@@ -14,6 +14,11 @@ struct RecipeListView: View {
     @EnvironmentObject var recipeVM: RecipeViewModel
     @EnvironmentObject var productVM: ProductViewModel
     @EnvironmentObject var authVM: AuthViewModel
+
+    // Autocomplete adds a space after the word so "chicken " would miss everything. remove whitespace. 
+    private var searchQuery: String {
+        searchText.trimmingCharacters(in: .whitespaces)
+    }
     
     var body: some View {
         NavigationStack{
@@ -41,33 +46,48 @@ struct RecipeListView: View {
 
                     ScrollView(){
                         VStack(alignment: .leading){
-                            if !recipeVM.suggestedRecipes.isEmpty {
+                            // Hidden while searching so the matches show first
+                            if searchQuery.isEmpty && (!recipeVM.hasLoadedSuggestedRecipes || !recipeVM.suggestedRecipes.isEmpty) {
                                 SubtitleHeader(subtitleText: "Suggested for you")
                                     .padding(.horizontal, 20)
 
-                                GlassCardCarousel(recipes: recipeVM.suggestedRecipes)
+                                if recipeVM.hasLoadedSuggestedRecipes {
+                                    GlassCardCarousel(recipes: recipeVM.suggestedRecipes)
+                                } else {
+                                    // Empty card holds the row's space while it loads so Saved Recipes doesn't jump down
+                                    Color.clear
+                                        .frame(height: GlassCardCarousel.cardHeight)
+                                        .overlay {
+                                            ProgressView()
+                                        }
+                                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                                        .padding(.vertical)
+                                        .padding(.horizontal, 20)
+                                }
                             }
 
                             SubtitleHeader(subtitleText: "Saved Recipes")
                                 .padding(.horizontal, 20)
 
-                            GeneratedRecipeList()
+                            GeneratedRecipeList(searchText: searchQuery)
                             Spacer()
                         }
                     }
                     // Keeps the button above the tab bar while the list scrolls
                     // https://developer.apple.com/documentation/swiftui/view/safeareainset(edge:alignment:spacing:content:)
                     .safeAreaInset(edge: .bottom) {
-                        GenerateRecipeButton(isLoading: recipeVM.isGenerating) { showGenerateSheet = true }
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                            .padding(.horizontal)
-                            .padding(.bottom, 8)
+                        GenerateRecipeButton(isLoading: recipeVM.isGenerating, searchText: searchQuery) { showGenerateSheet = true }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.horizontal)
+                        .padding(.bottom, 8)
                     }
                 }
             }
         }
         .sheet(isPresented: $showGenerateSheet) {
-            GenerateRecipeSheet()
+            
+            // NOTE: Tried saving it to its own state on tap first but the sheet opened before it updated and showed nothing
+            GenerateRecipeSheet(dishIdea: searchQuery)
         }
         .onAppear(){
             // Recipes store the productIds they were generated from, so the inventory has to be current
@@ -85,25 +105,44 @@ struct RecipeListView: View {
 // Glass to match the tab bar below it
 struct GenerateRecipeButton: View {
     let isLoading: Bool
+    let searchText: String
     let action: () -> Void
 
+    // Standard floating button size. Static so the product list buttons can use it later
+    static let size: CGFloat = 56
+    // Longest search shown on the pill. The sheet still gets the whole thing
+    private let maxShownSearchLength = 30
+
     var body: some View {
+        let shownSearch = searchText.count > maxShownSearchLength ? searchText.prefix(maxShownSearchLength).trimmingCharacters(in: .whitespaces) + "…" : searchText
+
         Button(action: action) {
             Group {
                 if isLoading {
                     ProgressView()
+                } else if !searchText.isEmpty {
+                    // Grows into a pill while searching so it's clear what it will make
+                    Label {
+                        Text("Generate “\(shownSearch)”")
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
+                    } icon: {
+                        Image(systemName: "sparkles")
+                    }
+                    // Only the pill gets side padding so the round button doesn't stretch into an oval
+                    .padding(.horizontal, 16)
                 } else {
                     Label("Generate Recipe", systemImage: "sparkles")
                         .labelStyle(.iconOnly)
-                        .font(.title3)
-                        .fontWeight(.semibold)
                 }
             }
-            .frame(width: 28, height: 28) // Same size in both states so the button doesn't resize
-            .padding(12)
-            // Dark tint so it doesn't wash out over the photos scrolling under it
+            // Same font used in both so the icon doesn't shrink when it grows into the pill
+            .font(.title3.weight(.semibold))
+            // Never narrower than it is tall so it stays round when not searching
+            .frame(minWidth: Self.size)
+            .frame(height: Self.size)
             // Glass button style only takes a tint from iOS 26.1 so the effect goes on directly
-            .glassEffect(.regular.tint(.black.opacity(0.5)).interactive(), in: .circle)
+            .glassEffect(.regular.tint(Color("RecipeGlow").opacity(0.6)).interactive(), in: .capsule)
         }
         .buttonStyle(.plain)
         .disabled(isLoading)
@@ -112,7 +151,8 @@ struct GenerateRecipeButton: View {
 
 struct GlassCardCarousel: View{
     let recipes: [Recipe]
-    private let cardHeight: CGFloat = 280
+    // Static so the loading card can match it
+    static let cardHeight: CGFloat = 280
 
     var body: some View {
         // Each card fills the width and the scroll snaps to one card at a time
@@ -124,7 +164,7 @@ struct GlassCardCarousel: View{
                         SuggestedRecipeCard(recipe: recipe)
                     }
                     .containerRelativeFrame(.horizontal)
-                    .frame(height: cardHeight)
+                    .frame(height: Self.cardHeight)
                 }
             }
             .scrollTargetLayout()
@@ -139,79 +179,155 @@ struct GlassCardCarousel: View{
 }
 
 struct GeneratedRecipeList: View {
+    let searchText: String
     @EnvironmentObject var recipeVM: RecipeViewModel
+    @EnvironmentObject var authVM: AuthViewModel
+
+    @State private var feedbackRecipe: Recipe?
+    @State private var editingRecipe: Recipe?
+    @State private var recipeToDelete: Recipe?
+    @State private var showDeleteConfirm = false
 
     private let gridSpacing: CGFloat = 12
+
+    // One wide column for search results so they read like a list
+    private var columns: [GridItem] {
+        if searchText.isEmpty {
+            return [GridItem(.flexible(), spacing: gridSpacing), GridItem(.flexible(), spacing: gridSpacing)]
+        }
+        return [GridItem(.flexible())]
+    }
+
+    // Checks ingredients too so searching "chicken" finds anything that uses it
+    // https://www.hackingwithswift.com/quick-start/swiftui/how-to-add-a-search-bar-to-filter-your-data
+    private var filteredRecipes: [Recipe] {
+        if searchText.isEmpty {
+            return recipeVM.recipes
+        }
+
+        return recipeVM.recipes.filter { recipe in
+            let nameMatches = recipe.recipeName.localizedCaseInsensitiveContains(searchText)
+            let ingredientMatches = recipe.ingredients.contains { $0.name.localizedCaseInsensitiveContains(searchText) }
+            return nameMatches || ingredientMatches
+        }
+    }
 
     var body: some View {
         if !recipeVM.hasLoadedRecipes {
             ProgressView()
                 .padding(48)
         } else {
-            // Two columns so more recipes fit on screen and the photos do the talking
+            // Two columns normally so more recipes fit on screen and the photos do the talking
             // Lazy so the glass cards are only made as they scroll in. glass is heavy on the system.
             // https://www.hackingwithswift.com/quick-start/swiftui/how-to-position-views-in-a-grid-using-lazyvgrid-and-lazyhgrid
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: gridSpacing), GridItem(.flexible(), spacing: gridSpacing)], spacing: gridSpacing) {
-                ForEach(recipeVM.recipes) { recipe in
+            LazyVGrid(columns: columns, spacing: gridSpacing) {
+                ForEach(filteredRecipes) { recipe in
                     NavigationLink(destination: RecipeDetailView(recipe: recipe)){
-                        ListGlassCard(recipe: recipe)
+                        ListGlassCard(recipe: recipe, isRow: !searchText.isEmpty)
                     }
                     // Stops the link tinting the card text blue
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        Button("Edit", systemImage: "pencil") {
+                            editingRecipe = recipe
+                        }
+
+                        Button("I Made This", systemImage: "fork.knife") {
+                            feedbackRecipe = recipe
+                        }
+
+                        Button("Delete", systemImage: "trash", role: .destructive) {
+                            recipeToDelete = recipe
+                            showDeleteConfirm = true
+                        }
+                    }
                 }
             }
             // Same 20 as the title so every edge lines up
             .padding(.horizontal, 20)
+            .sheet(item: $feedbackRecipe) { recipe in
+                RecipeFeedbackSheet(recipe: recipe)
+            }
+            .sheet(item: $editingRecipe) { recipe in
+                EditRecipeSheet(recipe: recipe)
+            }
+            .alert("Delete this recipe?", isPresented: $showDeleteConfirm) {
+                Button("Delete", role: .destructive) {
+                    if let user = authVM.user {
+                        if let recipe = recipeToDelete {
+                            recipeVM.deleteRecipe(for: user, recipe: recipe)
+                        }
+                    }
+                    recipeToDelete = nil
+                }
+                Button("Cancel", role: .cancel) {
+                    recipeToDelete = nil
+                }
+            }
         }
     }
 }
 
 struct ListGlassCard: View {
     let recipe: Recipe
+    var isRow = false
     @EnvironmentObject var productVM: ProductViewModel
 
     private let imageHeight: CGFloat = 112
+    private let rowImageSize: CGFloat = 96
 
     var body: some View {
         // Falls back to the count the recipe was generated with
         let ownedCount = productVM.ownedIngredientCount(in: recipe.ingredients) ?? recipe.ingredientsUsed
 
-        VStack(alignment: .leading, spacing: 0) {
-            // Category icon until the image loads or when there isn't one
-            // https://www.hackingwithswift.com/quick-start/swiftui/how-to-load-a-remote-image-from-a-url
-            Group {
-                // Cached loading is iOS 27 only so older phones keep the old way
-                // https://docs.swift.org/swift-book/documentation/the-swift-programming-language/controlflow/#Checking-API-Availability
-                if #available(iOS 27, *) {
-                    AsyncImage(request: recipe.imageRequest) { image in
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    } placeholder: {
-                        Image(systemName: icon(for: recipe.category))
-                            .font(.title)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(.fill.tertiary)
-                    }
-                    .asyncImageURLSession(RecipeService.imageSession)
-                } else {
-                    AsyncImage(url: recipe.imageUrl) { image in
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    } placeholder: {
-                        Image(systemName: icon(for: recipe.category))
-                            .font(.title)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(.fill.tertiary)
+        // Same card on its side for search results. Swapping the layout keeps the card's contents the same
+        // https://www.hackingwithswift.com/quick-start/swiftui/how-to-dynamically-change-between-vstack-and-hstack
+        let layout = isRow ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+
+        let imageWidth = isRow ? rowImageSize : .infinity
+        let imageMinHeight = isRow ? rowImageSize : imageHeight
+        // Rows let the photo grow to the text's height so there's no gap above and below it
+        let imageMaxHeight = isRow ? .infinity : imageHeight
+
+        layout {
+            // Clear base sets the size and the photo sits on top, so a full size photo can't stretch the row
+            Color.clear
+                .frame(maxWidth: imageWidth, minHeight: imageMinHeight, maxHeight: imageMaxHeight)
+                .overlay {
+                    // Category icon until the image loads or when there isn't one
+                    // https://www.hackingwithswift.com/quick-start/swiftui/how-to-load-a-remote-image-from-a-url
+                    Group {
+                        // Cached loading is iOS 27 only so older phones keep the old way
+                        // https://docs.swift.org/swift-book/documentation/the-swift-programming-language/controlflow/#Checking-API-Availability
+                        if #available(iOS 27, *) {
+                            AsyncImage(request: recipe.imageRequest) { image in
+                                image
+                                    .resizable()
+                                    .scaledToFill()
+                            } placeholder: {
+                                Image(systemName: icon(for: recipe.category))
+                                    .font(.title)
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    .background(.fill.tertiary)
+                            }
+                            .asyncImageURLSession(RecipeService.imageSession)
+                        } else {
+                            AsyncImage(url: recipe.imageUrl) { image in
+                                image
+                                    .resizable()
+                                    .scaledToFill()
+                            } placeholder: {
+                                Image(systemName: icon(for: recipe.category))
+                                    .font(.title)
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    .background(.fill.tertiary)
+                            }
+                        }
                     }
                 }
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: imageHeight)
-            .clipped()
+                .clipped()
 
             VStack(alignment: .leading, spacing: 8) {
                 // Keeps two lines of room so short names don't make shorter cards
@@ -255,9 +371,10 @@ struct ListGlassCard: View {
             .padding(12)
         }
         // Stretches to the tallest card in the row so both line up
-        .frame(maxHeight: .infinity, alignment: .top)
+        // Full width too since the rows shrank to fit their titles and sat in the middle
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .clipShape(.rect(cornerRadius: 24))
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
     }
 
     private func icon(for category: RecipeCategory?) -> String {

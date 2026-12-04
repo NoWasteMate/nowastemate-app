@@ -19,9 +19,11 @@ final class RecipeViewModel: ObservableObject {
     var suggestedRecipes: [Recipe] = []
     // only false until the first load so reloads don't blank the list. Aligned with hasLoadedProducts now
     var hasLoadedRecipes = false
+    var hasLoadedSuggestedRecipes = false
     // Spins just the Generate button
     var isGenerating = false
     var isSavingFeedback = false
+    var isSavingRecipe = false
     var errorMessage: String?
     //Lets previews (& future unit tests) pass a mock service with sample data + defaults to the .shared version for the app
     // https://www.swiftbysundell.com/articles/mocking-in-swift/
@@ -79,6 +81,7 @@ final class RecipeViewModel: ObservableObject {
                     // Empty list hides the row
                     self.suggestedRecipes = []
                 }
+                self.hasLoadedSuggestedRecipes = true
             }
         }
     }
@@ -116,12 +119,32 @@ final class RecipeViewModel: ObservableObject {
         }
     }
 
+    func editRecipe(for user: User, recipe: Recipe, request: EditRecipeRequest, onSuccess: (() -> Void)? = nil) {
+        self.isSavingRecipe = true
+
+        service.editRecipe(user: user, recipeId: recipe.id, request: request) { result in
+            DispatchQueue.main.async {
+                self.isSavingRecipe = false
+                switch result {
+                case .success:
+                    self.errorMessage = nil
+                    self.loadRecipes(for: user)
+                    onSuccess?()
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+        }
+    }
+
     func resetRecipes() {
         recipes = []
         suggestedRecipes = []
         hasLoadedRecipes = false
+        hasLoadedSuggestedRecipes = false
         isGenerating = false
         isSavingFeedback = false
+        isSavingRecipe = false
         errorMessage = nil
     }
 }

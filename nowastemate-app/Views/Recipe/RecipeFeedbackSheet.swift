@@ -79,8 +79,6 @@ struct RecipeFeedbackSheet: View {
             }
         }
         .scrollEdgeEffectStyle(.soft, for: .all)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
         .onAppear {
             recipeVM.errorMessage = nil
             selected = ownRecipeIDs

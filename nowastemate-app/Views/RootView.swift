@@ -76,6 +76,7 @@ struct RootView: View {
             .onAppear{
                 if let user = authVM.user {
                     recipeVM.loadRecipes(for: user)
+                    recipeVM.loadSuggestedRecipes(for: user)
                     familyVM.findExistingFamily(for: user)
                     productVM.loadProductTypes(for: user)
                     productVM.authVM = authVM

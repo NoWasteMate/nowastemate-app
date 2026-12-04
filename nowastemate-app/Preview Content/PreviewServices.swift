@@ -35,6 +35,10 @@ struct PreviewRecipeService: RecipeServiceProtocol {
     func addRecipeFeedback(user: User, recipeId: String, request: AddRecipeFeedbackRequest, completionHandler: @escaping (Result<Void, Error>) -> Void) {
         completionHandler(.success(()))
     }
+
+    func editRecipe(user: User, recipeId: String, request: EditRecipeRequest, completionHandler: @escaping (Result<Void, Error>) -> Void) {
+        completionHandler(.success(()))
+    }
 }
 
 struct PreviewFamilyService: FamilyServiceProtocol {
@@ -222,7 +226,6 @@ extension Recipe {
             prepTime: 10,
             cookTime: 25,
             servings: 2,
-            difficulty: "easy",
             ingredientsUsed: 4,
             ingredients: [],
             instructions: [],
@@ -241,7 +244,6 @@ extension Recipe {
             prepTime: 10,
             cookTime: 20,
             servings: 2,
-            difficulty: "easy",
             ingredientsUsed: 3,
             ingredients: [
                 Ingredient(name: "Pasta", quantity: 200, unit: "g"),

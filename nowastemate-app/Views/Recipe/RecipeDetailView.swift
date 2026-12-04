@@ -17,26 +17,29 @@ struct RecipeDetailView: View {
 
     @State private var showDeleteConfirm = false
     @State private var showFeedbackSheet = false
+    @State private var showEditSheet = false
 
     // photo moves at 80% of the scroll speed
     private let imageParallaxAmount: CGFloat = 0.2
 
     var body: some View {
-    
+        // Reads the saved list so an edit shows straight away. Suggested recipes aren't in it so they use what was passed in
+        let current = recipeVM.recipes.first { $0.id == recipe.id } ?? recipe
+
         ZStack {
             MeshBackground(palette: .recipe)
                 .ignoresSafeArea()
             ScrollView(){
                 VStack(spacing: 0) {
                     // Older recipes and failed image calls have no imageUrl
-                    if let imageUrl = recipe.imageUrl {
+                    if let imageUrl = current.imageUrl {
                         // Same 3:4 as the generated image so the header doesn't jump when it loads
                         // https://sarunw.com/posts/how-to-resize-swiftui-image-and-keep-aspect-ratio/
                         Color.secondary.opacity(0.15)
                             .aspectRatio(3 / 4, contentMode: .fit)
                             .overlay {
                                 if #available(iOS 27, *) {
-                                    AsyncImage(request: recipe.imageRequest) { image in
+                                    AsyncImage(request: current.imageRequest) { image in
                                         image
                                             .resizable()
                                             .scaledToFill()
@@ -69,17 +72,16 @@ struct RecipeDetailView: View {
                     // Padding here instead of on the ScrollView so the photo goes edge to edge
                     VStack(alignment: .leading, spacing: 20) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(recipe.recipeName)
+                            Text(current.recipeName)
                                 .font(.system(.largeTitle, design: .serif))
-                            Text(recipe.description)
+                            Text(current.description)
                                 .font(.title3)
                         }
 
                         HStack {
-                            StatView(systemImage: "timer", value: "\(recipe.prepTime) min", label: "Prep")
-                            StatView(systemImage: "flame", value: "\(recipe.cookTime) min", label: "Cook")
-                            StatView(systemImage: "person.2", value: "\(recipe.servings)", label: "Serves")
-                            StatView(systemImage: "chart.bar", value: recipe.difficulty.capitalized, label: "Level")
+                            StatView(systemImage: "timer", value: "\(current.prepTime) min", label: "Prep")
+                            StatView(systemImage: "flame", value: "\(current.cookTime) min", label: "Cook")
+                            StatView(systemImage: "person.2", value: "\(current.servings)", label: "Serves")
                         }
                         .padding(.vertical, 12)
                         .frame(maxWidth: .infinity)
@@ -88,8 +90,8 @@ struct RecipeDetailView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             // https://www.hackingwithswift.com/forums/swiftui/accessing-the-index-in-foreach/1334
                             // Accessing indicies in for each (there is no id for ingredients)
-                            ForEach(recipe.ingredients.indices, id: \.self) { index in
-                                let ingredient = recipe.ingredients[index]
+                            ForEach(current.ingredients.indices, id: \.self) { index in
+                                let ingredient = current.ingredients[index]
                                 let availability = productVM.availability(for: ingredient)
                                 HStack(spacing: 8) {
                                     Image(systemName: icon(for: availability))
@@ -113,15 +115,15 @@ struct RecipeDetailView: View {
                         .padding(.bottom, 12)
 
                         VStack(alignment: .leading, spacing: 12) {
-                            ForEach(recipe.instructions.indices, id: \.self) { index in
-                                StepCardView(number: index + 1, text: recipe.instructions[index])
+                            ForEach(current.instructions.indices, id: \.self) { index in
+                                StepCardView(number: index + 1, text: current.instructions[index])
                             }
                         }
                     }
                     .padding()
                     // Covers the photo as the parallax pushes it down behind the recipe
                     .background {
-                        if recipe.imageUrl != nil {
+                        if current.imageUrl != nil {
                             Color("MeshBackground")
                         }
                     }
@@ -129,7 +131,7 @@ struct RecipeDetailView: View {
             }
             .scrollIndicators(.hidden)
             // Photo goes under the status bar and navigation buttons
-            .ignoresSafeArea(.container, edges: recipe.imageUrl == nil ? [] : .top)
+            .ignoresSafeArea(.container, edges: current.imageUrl == nil ? [] : .top)
 
         }
         // Stops the screen locking while someone is cooking from the recipe
@@ -142,7 +144,10 @@ struct RecipeDetailView: View {
             UIApplication.shared.isIdleTimerDisabled = false
         }
         .sheet(isPresented: $showFeedbackSheet) {
-            RecipeFeedbackSheet(recipe: recipe)
+            RecipeFeedbackSheet(recipe: current)
+        }
+        .sheet(isPresented: $showEditSheet) {
+            EditRecipeSheet(recipe: current)
         }
         .toolbar {
             // Suggested recipes only have a pool id, the backend can't find them to record feedback
@@ -155,12 +160,19 @@ struct RecipeDetailView: View {
                 // Splits it into its own glass pill so it doesn't share one with Delete
                 // https://developer.apple.com/videos/play/wwdc2025/323/
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
+
+                // Shares a pill with Delete since both change the saved recipe
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Edit Recipe", systemImage: "pencil") {
+                        showEditSheet = true
+                    }
+                }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 if isSuggested {
                     Button("Save Recipe", systemImage: "bookmark") {
                         if let user = authVM.user {
-                            recipeVM.saveSuggestedRecipe(for: user, poolId: recipe.id)
+                            recipeVM.saveSuggestedRecipe(for: user, poolId: current.id)
                         }
                         dismiss()
                     }
@@ -173,7 +185,7 @@ struct RecipeDetailView: View {
                     .confirmationDialog("Delete this recipe?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
                         Button("Delete", role: .destructive) {
                             if let user = authVM.user {
-                                recipeVM.deleteRecipe(for: user, recipe: recipe)
+                                recipeVM.deleteRecipe(for: user, recipe: current)
                             }
                             dismiss()
                         }

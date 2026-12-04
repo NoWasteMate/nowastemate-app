@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum RecipeCategory: String, Codable {
+enum RecipeCategory: String, Codable, CaseIterable {
     case soup
     case salad
     case pasta
@@ -17,12 +17,14 @@ enum RecipeCategory: String, Codable {
     case drink
     case platedMain
     case general
-}
 
-enum RecipeDifficulty: String, Codable, CaseIterable {
-    case easy
-    case medium
-    case hard
+    // Plated Main is two words so capitalized alone gives "Platedmain"
+    var displayName: String {
+        if self == .platedMain {
+            return "Plated Main"
+        }
+        return rawValue.capitalized
+    }
 }
 
 struct Recipe: Codable, Identifiable {
@@ -32,7 +34,6 @@ struct Recipe: Codable, Identifiable {
     let prepTime: Int
     let cookTime: Int
     let servings: Int
-    let difficulty: String
     let ingredientsUsed: Int
     let ingredients: [Ingredient]
     let instructions: [String]

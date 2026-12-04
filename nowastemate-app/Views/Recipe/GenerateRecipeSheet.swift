@@ -10,6 +10,8 @@ import SwiftUI
 // Sheet opened from the generate button on the recipe list.
 // Medium size: quick product picker, Large size: grouped by category & generation options
 struct GenerateRecipeSheet: View {
+    // Empty until recipe search
+    var dishIdea = ""
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var productVM: ProductViewModel
     @EnvironmentObject var recipeVM: RecipeViewModel
@@ -22,7 +24,6 @@ struct GenerateRecipeSheet: View {
 
     // nil means Any
     @State private var mealType: RecipeCategory?
-    @State private var difficulty: RecipeDifficulty?
     @State private var maxTotalTime: Double = 45
     @State private var servings = 2
     @State private var prioritiseExpiring = true
@@ -121,6 +122,14 @@ struct GenerateRecipeSheet: View {
                 .foregroundStyle(Color("RecipeListGradientPrimary"))
             Text("Generate a Recipe")
                 .font(.title.bold())
+
+            // Read only since it's edited in the search bar
+            if !dishIdea.isEmpty {
+                Text("Dish idea: \(dishIdea)")
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+            }
         }
         .frame(maxWidth: .infinity)
         .opacity(isScrolled ? 0 : 1)
@@ -198,7 +207,8 @@ struct GenerateRecipeSheet: View {
         }
         .clipShape(.rect(cornerRadius: 24))
         // Regular not .interactive(), toggling interactive mid-animation made the transparency jump
-        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        // Same purple as the Generate button on the recipe list
+        .glassEffect(.regular.tint(Color("RecipeGlow").opacity(0.6)), in: .rect(cornerRadius: 24))
         .padding(.horizontal, 24)
     }
 
@@ -223,7 +233,7 @@ struct GenerateRecipeSheet: View {
                     .foregroundStyle(.secondary)
             }
             .font(.subheadline.weight(.medium))
-            .foregroundStyle(Color("RecipeListGradientPrimary"))
+            .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -237,13 +247,13 @@ struct GenerateRecipeSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: "slider.horizontal.3")
-                    .foregroundStyle(Color("RecipeListGradientPrimary"))
+                    .foregroundStyle(.white)
                 Text("Generation options")
                 Spacer()
                 Button("Done", systemImage: "checkmark") { setPreferences(open: false) }
                     .labelStyle(.iconOnly)
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(Color("RecipeListGradientPrimary"))
+                    .foregroundStyle(.white)
                     .frame(width: 32, height: 32)
                     .background(.fill.tertiary, in: .circle)
                     .contentShape(.circle)
@@ -258,16 +268,6 @@ struct GenerateRecipeSheet: View {
                     mealPicker
                 }
                 .padding(.vertical, 8)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Difficulty")
-                    Picker("Difficulty", selection: $difficulty) {
-                        Text("Any").tag(RecipeDifficulty?.none)
-                        ForEach(RecipeDifficulty.allCases, id: \.self) { Text($0.rawValue.capitalized).tag(Optional($0)) }
-                    }
-                    .pickerStyle(.segmented)
-                }
-                .padding(.vertical, 12)
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
@@ -307,7 +307,7 @@ struct GenerateRecipeSheet: View {
             Image(systemName: "chevron.up.chevron.down")
                 .font(.footnote.weight(.semibold))
         }
-        .foregroundStyle(Color("RecipeListGradientPrimary"))
+        .foregroundStyle(.white)
         .transaction(value: mealType) { $0.animation = nil }
         .frame(width: 200, alignment: .trailing)
         .allowsHitTesting(false)
@@ -331,10 +331,10 @@ struct GenerateRecipeSheet: View {
                 let request = GenerateRecipeRequest(
                     productIds: Array(selected),
                     mealType: mealType,
-                    difficulty: difficulty,
                     maxTotalTime: Int(maxTotalTime),
                     servings: servings,
-                    expiringFirst: prioritiseExpiring
+                    expiringFirst: prioritiseExpiring,
+                    dishIdea: dishIdea
                 )
                 recipeVM.generateRecipe(for: user, request: request)
             }

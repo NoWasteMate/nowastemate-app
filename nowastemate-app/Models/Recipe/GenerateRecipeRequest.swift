@@ -11,9 +11,9 @@ struct GenerateRecipeRequest: Codable {
 
     var productIds: [String]
     var mealType: RecipeCategory?
-    var difficulty: RecipeDifficulty?
     var maxTotalTime: Int?
     var servings: Int?
     var expiringFirst: Bool
+    var dishIdea: String?
 
 }

@@ -620,10 +620,6 @@ struct ProductRowView: View {
         return productVM.markingProductIds.contains(id)
     }
     
-    private var wasteRisk: WasteRisk? {
-        analyticsVM.wasteRisks.first { $0.id == product.id }?.risk
-    }
-    
     // Only in the Family View
     private var ownerLabel: String? {
         guard productVM.scope == .family, let ownerId = product.ownerId else { return nil}
@@ -652,15 +648,6 @@ struct ProductRowView: View {
                     DatePill(product: product)
                         .lineLimit(1)
                         .fixedSize()
-                    
-                    // Outlined like the quantity so it doesn't read as another expiry date
-                    if let wasteRisk {
-                        Text("\(wasteRisk.rawValue.capitalized) risk")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(riskColor(wasteRisk))
-                            .padding(.horizontal, 6)
-                            .overlay(Capsule().stroke(riskColor(wasteRisk), lineWidth: 1))
-                    }
                 }
                 
                 if let ownerLabel {
@@ -809,13 +796,6 @@ struct ProductRowView: View {
         productVM.markOutcome(for: user, product: product, outcome: outcome, wasteReason: reason, quantity: amount)
     }
     
-    private func riskColor(_ risk: WasteRisk) -> Color {
-        switch risk {
-        case .high: return Color("WasteRiskHigh")
-        case .medium: return Color("WasteRiskMedium")
-        case .low: return Color("WasteRiskLow")
-        }
-    }
     
     
     

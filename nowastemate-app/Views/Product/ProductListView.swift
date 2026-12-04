@@ -280,7 +280,7 @@ struct ProductListView: View {
                 //present user with the top3 classifications, then have user select the correct one.
                 //this can later be used to track when we do not get it right
                 //placeholder for the classification, as alert loads before we populate the data.
-                Button("\(classifications?[0].label ?? "Placeholder")") {
+                Button("\(classifications?[0].label.capitalized ?? "Placeholder")") {
                     
                     //cant find the produce in the dict
                     //this should never happen but setting it up just in case
@@ -289,7 +289,7 @@ struct ProductListView: View {
                     guard let user = authVM.user else { return }
 
                     //set up the post call with the expected produce and what was actually picked
-                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0].label, chosenProduce: classifications![0].label))
+                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0].label, chosenProduce: classifications![0].label, predictedConfidence: classifications![0].confidence, chosenConfidence: classifications![0].confidence))
                     
                     productVM.produce = Product(name: classifications![0].label.capitalized, quantity: 1, createdAt: "", category: ProductCategory.produce)
                     showProduceClassification = true
@@ -297,24 +297,24 @@ struct ProductListView: View {
                 }
                 .keyboardShortcut(.defaultAction)
                 
-                Button("Alternative - \(classifications?[1].label ?? "Placerholder")") {
+                Button("Alternative - \(classifications?[1].label.capitalized ?? "Placerholder")") {
                     
                     guard let user = authVM.user else { return }
 
                     //set up the post call with the expected produce and what was actually picked
-                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0].label, chosenProduce: classifications![1].label))
+                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0].label, chosenProduce: classifications![1].label, predictedConfidence: classifications![0].confidence, chosenConfidence: classifications![1].confidence))
                     
                     productVM.produce = Product(name: classifications![1].label.capitalized, quantity: 1, createdAt: "", category: ProductCategory.produce)
                     showProduceClassification = true
                     
                 }
                 
-                Button("Alternative - \(classifications?[2].label ?? "Placerholder")") {
+                Button("Alternative - \(classifications?[2].label.capitalized ?? "Placerholder")") {
                     
                     guard let user = authVM.user else { return }
 
                     //set up the post call with the expected produce and what was actually picked
-                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0].label, chosenProduce: classifications![2].label))
+                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0].label, chosenProduce: classifications![2].label, predictedConfidence: classifications![0].confidence, chosenConfidence: classifications![2].confidence))
                     
                     productVM.produce = Product(name: classifications![2].label.capitalized, quantity: 1, createdAt: "", category: ProductCategory.produce)
                     showProduceClassification = true
@@ -324,7 +324,7 @@ struct ProductListView: View {
                 Button("None of the above", role: .destructive) {
                     guard let user = authVM.user else { return }
 
-                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0].label, chosenProduce: "other"))
+                    analyticsVM.pickedProduce(for: user, produceItem: ProduceItem(predictedProduce: classifications![0].label, chosenProduce: "other", predictedConfidence: classifications![0].confidence, chosenConfidence: nil))
                     
                     productVM.produce = nil
                     showProduceClassification = true

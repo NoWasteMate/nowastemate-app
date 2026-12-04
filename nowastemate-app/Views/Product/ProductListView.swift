@@ -86,7 +86,12 @@ struct ProductListView: View {
         let items = query.isEmpty ? productVM.visibleProducts : productVM.visibleProducts.filter {
             $0.name.localizedCaseInsensitiveContains(query)
         }
-        return Dictionary(grouping: items, by: { $0.category ?? .other })
+        
+        let sortedItems = items.sorted {
+            $0.sortDate < $1.sortDate
+        }
+        
+        return Dictionary(grouping: sortedItems, by: { $0.category ?? .other })
     }
     
     // array for storing total number of categories

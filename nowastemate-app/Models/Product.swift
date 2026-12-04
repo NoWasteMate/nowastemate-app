@@ -151,6 +151,25 @@ extension Product {
         return formatter.date(from: dateExpiration)
     }
     
+    var addedDate: Date? {
+        let formatter = ISO8601DateFormatter()
+        if let date = formatter.date(from: createdAt) {
+            return date
+        }
+        formatter.formatOptions = [
+            .withInternetDateTime,
+            .withFractionalSeconds
+        ]
+        return formatter.date(from: createdAt)
+    }
+    
+    // produce is sorted by date added, everything else by expiry
+    // no date = distantFuture, so those products go last
+    // reference: https://developer.apple.com/documentation/foundation/date/distantfuture
+    var sortDate: Date {
+        (category == .produce ? addedDate : expiryDate) ?? .distantFuture
+    }
+    
     // whole calendar days so 11 pm tomorrow still counts as 1 day away
     func daysUntilExpiry(now: Date = .now) -> Int? {
         guard let expiryDate else { return nil }

@@ -35,7 +35,8 @@ struct NotificationService {
         
         let daysBefore = -(notificationDays)
         
-        guard let triggerDate = Calendar.current.date(byAdding: .day, value: daysBefore, to: product.expiryDate!) else { return }
+        guard let expiryDate = product.expiryDate,
+              let triggerDate = Calendar.current.date(byAdding: .day, value: daysBefore, to: expiryDate) else { return }
         
         //datecomponents uses the time zone of the device, so in this scenario it effectively becomes 1 day before expiry, at 9am in their calendar timezone
         var component = Calendar.current.dateComponents([.year, .month, .day], from: triggerDate)

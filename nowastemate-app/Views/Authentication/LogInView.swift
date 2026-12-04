@@ -33,6 +33,8 @@ struct LogInView: View {
         isValidEmailComplex(email)
     }
     
+    
+    
     var body: some View {
         
         ZStack {
@@ -91,6 +93,15 @@ struct LogInView: View {
                             RoundedRectangle(cornerRadius: 6)
                                 .stroke(Color.baseText, lineWidth: 1)
                         )
+                    
+                    NavigationLink {
+                        PasswordResetView(email: $email)
+                    }
+                    label: {
+                        Text("Forgot Password?")
+                            .foregroundStyle(Color.baseText)
+                            .font(.footnote).underline()
+                    }
 
                     Button(!isFormValid ? "Please enter your details" : isFormValid ? "Sign In" : "Please enter your details"){
                         authVM.signIn(email: email, password: password)

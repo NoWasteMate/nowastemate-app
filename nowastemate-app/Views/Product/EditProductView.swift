@@ -124,36 +124,37 @@ struct EditProductView: View {
                     .pickerStyle(.menu)
                     .tint(.primary)
                     
-                    Text("Expiry Date").fontWeight(.bold)
+                    if category != .produce {
+                        Text("Expiry Date").fontWeight(.bold)
+                            .foregroundStyle(.primary)
+                        
+                        Button("Pick Date", systemImage: "calendar") {
+                            showDatePicker = true
+                        }
+                        .padding()
+                        .background(.regularMaterial)
                         .foregroundStyle(.primary)
-           
-                    Button("Pick Date", systemImage: "calendar") {
-                        showDatePicker = true
-                    }
-                    .padding()
-                    .background(.regularMaterial)
-                    .foregroundStyle(.primary)
-                    .clipShape(Capsule())
-                    .sheet(isPresented: $showDatePicker) {
-                        NavigationStack {
-                            DatePicker("Expiry Date", selection: $expiryDate, displayedComponents: .date)
-                                .datePickerStyle(.graphical)
-                                .padding()
-                                .navigationTitle("Expiry Date")
-                                .navigationBarTitleDisplayMode(.inline)
-                                .toolbar {
-                                    ToolbarItem(placement: .confirmationAction) {
-                                        Button("Done") {
-                                            showDatePicker = false
+                        .clipShape(Capsule())
+                        .sheet(isPresented: $showDatePicker) {
+                            NavigationStack {
+                                DatePicker("Expiry Date", selection: $expiryDate, displayedComponents: .date)
+                                    .datePickerStyle(.graphical)
+                                    .padding()
+                                    .navigationTitle("Expiry Date")
+                                    .navigationBarTitleDisplayMode(.inline)
+                                    .toolbar {
+                                        ToolbarItem(placement: .confirmationAction) {
+                                            Button("Done") {
+                                                showDatePicker = false
+                                            }
                                         }
                                     }
-                                }
+                            }
                         }
+                        Text("Expires: \(expiryDate.formatted(date: .abbreviated, time: .omitted))")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
                     }
-                    Text("Expires: \(expiryDate.formatted(date: .abbreviated, time: .omitted))")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
-                    
                     //Button to send the user inputted product to ProductViewModel
                     //                    Button("Save Product") {
                     //                        guard let user = authVM.user else { return }
@@ -194,7 +195,9 @@ struct EditProductView: View {
                             updatedProduct.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
                             updatedProduct.quantity = quantity
                             updatedProduct.category = category
-                            updatedProduct.dateExpiration = ISO8601DateFormatter().string(from: expiryDate)
+                            if category != .produce {
+                                updatedProduct.dateExpiration = ISO8601DateFormatter().string(from: expiryDate)
+                            }
 
                             productVM.editProduct(for: user, product: updatedProduct) {
                                 dismiss()

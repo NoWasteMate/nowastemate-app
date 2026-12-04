@@ -86,7 +86,12 @@ struct ProductListView: View {
         let items = query.isEmpty ? productVM.visibleProducts : productVM.visibleProducts.filter {
             $0.name.localizedCaseInsensitiveContains(query)
         }
-        return Dictionary(grouping: items, by: { $0.category ?? .other })
+        
+        let sortedItems = items.sorted {
+            $0.sortDate < $1.sortDate
+        }
+        
+        return Dictionary(grouping: sortedItems, by: { $0.category ?? .other })
     }
     
     // array for storing total number of categories
@@ -637,11 +642,16 @@ struct ProductRowView: View {
                     .lineLimit(1)
                 
                 HStack(spacing: 8) {
+                    
                     ExpiryLabel(product: product)
-
-                    if let ownerLabel {
-                        OwnerBadge(name: ownerLabel, color: ownerColor)
-                    }
+                    
+                    DatePill(product: product)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                
+                if let ownerLabel {
+                    OwnerBadge(name: ownerLabel, color: ownerColor)
                 }
             }
             
@@ -810,6 +820,37 @@ struct OwnerBadge: View {
                 .foregroundStyle(Color("ProductRowSecondaryText"))
         }
     }
+}
+
+// "Added Nov 26" for produce, "Exp Dec 5" for everything else
+// nothing if there's no date
+private struct DatePill: View {
+    var product: Product
+    
+    var body: some View {
+        if let text {
+            Text(text)
+                .font(.caption2.weight(.medium))
+                .foregroundColor(Color("ProductRowSecondaryText"))
+                .padding(.horizontal, 6)
+                .overlay(Capsule().stroke(Color("ProductRowQuantityBorder"), lineWidth: 1))
+        }
+    }
+    
+    private var text: String? {
+        if product.category == .produce, let added = product.addedDate {
+            return "Added \(shortened(added))"
+        }
+        if let expiry = product.expiryDate {
+            return "Exp \(shortened(expiry))"
+        }
+        return nil
+    }
+    
+    private func shortened(_ date: Date) -> String {
+        date.formatted(.dateTime.month(.abbreviated).day())
+    }
+    
 }
 
 // reference: https://developer.apple.com/documentation/swiftui/viewbuilder

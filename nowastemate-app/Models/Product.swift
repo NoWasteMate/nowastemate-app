@@ -151,6 +151,18 @@ extension Product {
         return formatter.date(from: dateExpiration)
     }
     
+    var addedDate: Date? {
+        let formatter = ISO8601DateFormatter()
+        if let date = formatter.date(from: createdAt) {
+            return date
+        }
+        formatter.formatOptions = [
+            .withInternetDateTime,
+            .withFractionalSeconds
+        ]
+        return formatter.date(from: createdAt)
+    }
+    
     // whole calendar days so 11 pm tomorrow still counts as 1 day away
     func daysUntilExpiry(now: Date = .now) -> Int? {
         guard let expiryDate else { return nil }

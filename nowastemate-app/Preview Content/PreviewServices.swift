@@ -35,6 +35,10 @@ struct PreviewRecipeService: RecipeServiceProtocol {
     func addRecipeFeedback(user: User, recipeId: String, request: AddRecipeFeedbackRequest, completionHandler: @escaping (Result<Void, Error>) -> Void) {
         completionHandler(.success(()))
     }
+
+    func editRecipe(user: User, recipeId: String, request: EditRecipeRequest, completionHandler: @escaping (Result<Void, Error>) -> Void) {
+        completionHandler(.success(()))
+    }
 }
 
 struct PreviewFamilyService: FamilyServiceProtocol {

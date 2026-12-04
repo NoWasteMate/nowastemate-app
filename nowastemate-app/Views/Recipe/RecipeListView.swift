@@ -184,6 +184,7 @@ struct GeneratedRecipeList: View {
     @EnvironmentObject var authVM: AuthViewModel
 
     @State private var feedbackRecipe: Recipe?
+    @State private var editingRecipe: Recipe?
     @State private var recipeToDelete: Recipe?
     @State private var showDeleteConfirm = false
 
@@ -228,6 +229,7 @@ struct GeneratedRecipeList: View {
                     .buttonStyle(.plain)
                     .contextMenu {
                         Button("Edit", systemImage: "pencil") {
+                            editingRecipe = recipe
                         }
 
                         Button("I Made This", systemImage: "fork.knife") {
@@ -245,6 +247,9 @@ struct GeneratedRecipeList: View {
             .padding(.horizontal, 20)
             .sheet(item: $feedbackRecipe) { recipe in
                 RecipeFeedbackSheet(recipe: recipe)
+            }
+            .sheet(item: $editingRecipe) { recipe in
+                EditRecipeSheet(recipe: recipe)
             }
             .alert("Delete this recipe?", isPresented: $showDeleteConfirm) {
                 Button("Delete", role: .destructive) {

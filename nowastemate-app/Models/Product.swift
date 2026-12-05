@@ -123,6 +123,9 @@ struct Product: Identifiable, Codable {
     
     // set by the backend on the finished copy of a partial mark
     var splitFrom: String?
+    
+    var notifyDaily: Bool?
+    var notifyNearExpiry: Bool?
 }
 
 // nil fields are left out of the JSON, so no quantity = whole product

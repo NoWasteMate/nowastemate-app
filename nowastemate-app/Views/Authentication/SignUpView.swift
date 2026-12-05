@@ -54,17 +54,6 @@ struct SignUpView: View {
             
             VStack(alignment: .leading, spacing: 24) {
 
-                //title
-                Text("Sign Up Today")
-                    //https://sarunw.com/posts/swiftui-text-font/
-                    .font(
-                            .largeTitle
-                            .weight(.medium)
-                        )
-                    .fontDesign(.serif)
-                    .foregroundColor(Color.baseText)
-                    .frame(maxWidth: .infinity, alignment: .center)
-
                 VStack(spacing: 8) {
                     
                     Text("First Name")
@@ -72,24 +61,16 @@ struct SignUpView: View {
                         .foregroundColor(Color.baseText)
 
                     TextField("", text: $firstName)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 5)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.baseText, lineWidth: 1)
-                        )
+                        .padding(10)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
                     
                     Text("Last Name")
                         .font(.headline)
                         .foregroundColor(Color.baseText)
 
                     TextField("", text: $lastName)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 5)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.baseText, lineWidth: 1)
-                        )
+                        .padding(10)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
                     
                     Text("Dietary Restrictions?")
                     .font(.headline)
@@ -98,6 +79,8 @@ struct SignUpView: View {
                     NavigationLink {
                         
                         DietaryRestrictionsView()
+                            .navigationTitle("Dietary Restrictions")
+                            .navigationBarTitleDisplayMode(.inline)
                         
                     } label: {
                         
@@ -116,12 +99,8 @@ struct SignUpView: View {
                         }
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-                    .padding(.horizontal, 5)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6)
-                            .stroke(Color.baseText, lineWidth: 1)
-                    )
+                    .padding(10)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
                     .tint(Color.baseText)
 
                     
@@ -132,12 +111,8 @@ struct SignUpView: View {
 
                     TextField("", text: $email)
                         .textInputAutocapitalization(.never)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 5)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.baseText, lineWidth: 1)
-                        )
+                        .padding(10)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
                     
                     if (!isEmailValid && !email.isEmpty){
                         Text("Please ensure you enter a valid email")
@@ -150,12 +125,8 @@ struct SignUpView: View {
                         .foregroundColor(Color.baseText)
 
                     SecureField("", text: $password)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 5)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.baseText, lineWidth: 1)
-                        )
+                        .padding(10)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
                         
 
                     Text("Repeat Password")
@@ -165,12 +136,8 @@ struct SignUpView: View {
                     //https://stackoverflow.com/questions/77755756/how-to-add-a-border-in-swiftui-with-clipshape
                     //adding the rounded border
                     SecureField("", text: $confirmPassword)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 5)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.baseText, lineWidth: 1)
-                        )
+                        .padding(10)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
 
 
                     Button(!isFormValid ? "Please enter your details" : isFormValid ? "Sign Up" : "Please enter your details"){

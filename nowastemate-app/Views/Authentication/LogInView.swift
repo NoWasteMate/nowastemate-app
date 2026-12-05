@@ -63,14 +63,8 @@ struct LogInView: View {
 
                     TextField("", text: $email)
                         .textInputAutocapitalization(.never)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 5)
-                        .foregroundStyle(Color.baseText)
-
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.baseText, lineWidth: 1)
-                        )
+                        .padding(10)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
                     if (!isEmailValid && !email.isEmpty){
                         Text("Please ensure you enter a valid email")
                             .font(.footnote)
@@ -85,14 +79,8 @@ struct LogInView: View {
                     //https://stackoverflow.com/questions/77755756/how-to-add-a-border-in-swiftui-with-clipshape
                     //adding the rounded border
                     SecureField("", text: $password)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 5)
-                        .foregroundStyle(Color.baseText)
-
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.baseText, lineWidth: 1)
-                        )
+                        .padding(10)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
                     
                     NavigationLink {
                         PasswordResetView(email: $email)
@@ -123,14 +111,16 @@ struct LogInView: View {
                     .disabled(!isFormValid)
                     .cornerRadius(30)
                    
-                    NavigationLink("Sign Up", destination: SignUpView())
+                    NavigationLink("Sign Up", destination: SignUpView().navigationTitle("Sign Up Today!")
+                        .navigationBarTitleDisplayMode(.inline))
                         .foregroundColor(Color.baseText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .padding(.horizontal, 24)
-                        .background(Color.familyGlowFaded)
+                        .background(Color.familyGlow)
                         .cornerRadius(30)
                         .padding(.bottom)
+                        
                     
                 }
                 //https://stackoverflow.com/questions/65202061/swiftui-apply-background-color-to-rounded-rectangle

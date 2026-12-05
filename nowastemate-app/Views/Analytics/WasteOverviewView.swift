@@ -158,6 +158,8 @@ struct WasteOverviewView: View {
     private var familyLeaderboardButton: some View {
         NavigationLink {
             LeaderboardView()
+                .navigationTitle("Family Leaderboard")
+                .navigationBarTitleDisplayMode(.inline)
         }
         label: {
             Image(systemName: "trophy")

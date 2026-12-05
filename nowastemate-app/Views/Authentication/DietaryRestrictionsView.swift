@@ -31,19 +31,6 @@ struct DietaryRestrictionsView: View {
                 
                 VStack(alignment: .leading, spacing: 24) {
                     
-                    Spacer()
-                    
-                    //title
-                    Text("Select Dietary Restrictions")
-                    //https://sarunw.com/posts/swiftui-text-font/
-                        .font(
-                            .title.weight(.medium)
-                        )
-                        .fontDesign(.serif)
-                        .foregroundColor(Color.baseText)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.top)
-                    
                     Image(systemName: "fork.knife")
                         .resizable()
                         .scaledToFit()
@@ -92,12 +79,8 @@ struct DietaryRestrictionsView: View {
                                 }
                             }.foregroundStyle(Color.baseText)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 6)
-                                .padding(.horizontal, 10)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 6)
-                                        .stroke(Color.baseText, lineWidth: 1)
-                                )
+                                .padding(8)
+                                .glassEffect(.regular, in: .rect(cornerRadius: 24))
                         }
                         
                     }
@@ -112,9 +95,7 @@ struct DietaryRestrictionsView: View {
                     authVM.newDietaryRestrictions = choices
                     
                     dismiss()
-                    
-                    print(authVM.newDietaryRestrictions)
-                    
+                                        
                     }
                     .foregroundColor(Color.inverseBaseText)
                     .frame(maxWidth: .infinity)

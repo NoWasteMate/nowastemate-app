@@ -66,12 +66,8 @@ struct EditUserView: View {
                         
                         TextField("", text: $firstName)
                             .foregroundStyle(Color.baseText)
-                            .padding(.vertical, 6)
-                            .padding(.horizontal, 5)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .stroke(Color.baseText, lineWidth: 1)
-                            )
+                            .padding(10)
+                            .glassEffect(.regular, in: .rect(cornerRadius: 24))
                         
                         Text("Last Name")
                             .font(.headline)
@@ -79,12 +75,8 @@ struct EditUserView: View {
                         
                         TextField("", text: $lastName)
                             .foregroundStyle(Color.baseText)
-                            .padding(.vertical, 6)
-                            .padding(.horizontal, 5)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .stroke(Color.baseText, lineWidth: 1)
-                            )
+                            .padding(10)
+                            .glassEffect(.regular, in: .rect(cornerRadius: 24))
                         
                         Text("Dietary Restrictions?")
                             .font(.headline)
@@ -93,6 +85,8 @@ struct EditUserView: View {
                         NavigationLink {
                             
                             DietaryRestrictionsView()
+                                .navigationTitle("Dietary Restrictions")
+                                .navigationBarTitleDisplayMode(.inline)
                             
                         } label: {
                             
@@ -111,13 +105,9 @@ struct EditUserView: View {
                             }
                         }
                         .foregroundStyle(Color.baseText)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 5)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.baseText, lineWidth: 1)
-                        )
-                        .tint(.white)
+                        .padding(10)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                        .tint(Color.baseText)
                         
                         Text("Email")
                             .font(.headline)
@@ -127,12 +117,8 @@ struct EditUserView: View {
                         TextField("", text: $email)
                             .textInputAutocapitalization(.never)
                             .foregroundStyle(Color.baseText)
-                            .padding(.vertical, 6)
-                            .padding(.horizontal, 5)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .stroke(Color.baseText, lineWidth: 1)
-                            )
+                            .padding(10)
+                            .glassEffect(.regular, in: .rect(cornerRadius: 24))
                         //https://stackoverflow.com/questions/63332391/set-picker-starting-with-two-digit-numbers-from-00-swiftui
                         //https://wesleydegroot.nl/blog/swiftui-picker
                         //https://developer.apple.com/documentation/swiftui/view/tint(_:)-23xyq
@@ -140,11 +126,9 @@ struct EditUserView: View {
                         Section("Notification Setup") {
                             
                             VStack {
-                                
                                 HStack {
-                                    
                                     Text("Amount of days before expiry")
-                                    
+
                                     Spacer()
                                     
                                     Picker("Day Selection", selection: $notificationDays) {
@@ -154,8 +138,10 @@ struct EditUserView: View {
                                     }
                                     .pickerStyle(.menu)
                                     .tint(Color.baseText)
-                                    
                                 }
+                                
+                                Divider()
+                                    .padding(5)
                                 
                                 HStack {
                                     
@@ -174,12 +160,8 @@ struct EditUserView: View {
                                 
                             }.foregroundStyle(Color.baseText)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 6)
-                                .padding(.horizontal, 10)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 6)
-                                        .stroke(Color.baseText, lineWidth: 1)
-                                )
+                                .padding(10)
+                                .glassEffect(.regular, in: .rect(cornerRadius: 24))
                             
                         }.foregroundStyle(Color.baseText)
                         
@@ -228,7 +210,7 @@ struct EditUserView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .padding(.horizontal, 24)
-                        .background(Color.familyGlowFaded)
+                        .background(Color.familyGlow)
                         .cornerRadius(30)
                         .padding(.top)
                     }

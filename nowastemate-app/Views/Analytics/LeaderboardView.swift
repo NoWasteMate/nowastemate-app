@@ -34,13 +34,6 @@ struct LeaderboardView: View {
                             
                             VStack (spacing: 20) {
                                 
-                                Text("Family Leaderboard")
-                                //https://sarunw.com/posts/swiftui-text-font/
-                                    .font(.largeTitle).bold()
-                                    .foregroundColor(Color.baseText)
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                                    .multilineTextAlignment(.center)
-                                
                                 Image(systemName: "trophy.fill")
                                     .resizable()
                                     .scaledToFit()
@@ -50,6 +43,10 @@ struct LeaderboardView: View {
                                     .foregroundStyle(Color.baseText)
                                     .padding(.bottom, 20)
                                 
+                                Text("Who prevents the most waste within the family?")
+                                    .font(.headline)
+                                    .fontDesign(.serif)
+                                    .padding()
                             }
                             
                             
@@ -164,9 +161,7 @@ struct LeaderboardView: View {
                                                     Text("Some Family Members do not have enough products logged and have been omitted")
                                                         .padding()
                                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                                        .overlay(
-                                                            RoundedRectangle(cornerRadius: 10)
-                                                                .stroke(Color.baseText, lineWidth: 1))
+                                                        .glassEffect(.clear.interactive().tint(Color("CardColor")), in:.rect(cornerRadius: 12))
                                                 }
                                                 
                                                 
@@ -174,9 +169,7 @@ struct LeaderboardView: View {
                                                     Text("Your user does not have enough products logged and has been omitted")
                                                         .padding()
                                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                                        .overlay(
-                                                            RoundedRectangle(cornerRadius: 10)
-                                                                .stroke(Color.baseText, lineWidth: 1))
+                                                        .glassEffect(.clear.interactive().tint(Color("CardColor")), in:.rect(cornerRadius: 12))
                                                     
                                                 }
                                             }.foregroundStyle(Color.baseText).font(.footnote)
@@ -185,7 +178,6 @@ struct LeaderboardView: View {
                                         }
                                         .padding()
                                         .foregroundStyle(Color.baseText)
-                                        //TODO: Fix color on the tab
                                         .tint(Color.baseText)
                                     }
                                     
@@ -206,9 +198,14 @@ struct LeaderboardView: View {
                 }
             } else if isAlone {
                 VStack {
-                    Text("You are alone in your Family").foregroundStyle(Color.baseText).font(.title)
+                    Text("You are alone in your Family")
+                        .foregroundStyle(Color.baseText)
+                        .font(.title)
+                        .fontDesign(.serif)
                         .padding()
-                    Text("Add Family Members to see the leaderboard").foregroundStyle(Color.baseText)
+                    Text("Add Family Members to see the leaderboard")
+                        .foregroundStyle(Color.baseText)
+                        .fontDesign(.serif)
                         .padding()
                 }
                 

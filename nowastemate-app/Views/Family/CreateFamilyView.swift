@@ -58,15 +58,10 @@ struct CreateFamilyView: View {
                         .multilineTextAlignment(.center)
                     
 
-                    TextField("", text: $title)
+                    TextField("", text: $title, prompt: Text("Enter Family Name"))
                         .padding()
-                        .background(Color.white.opacity(0.5))
-                        .border(Color.baseText)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .strokeBorder(.white, lineWidth: 2)
-                        )
-                        .cornerRadius(12)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+
                         
                     
                     Button("Save Family"){

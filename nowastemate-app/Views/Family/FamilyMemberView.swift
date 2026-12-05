@@ -53,6 +53,8 @@ struct FamilyMemberView: View {
                     
                     NavigationLink {
                         LeaderboardView()
+                            .navigationTitle("Family Leaderboard")
+                            .navigationBarTitleDisplayMode(.inline)
                     }
                     label: {
                         Image(systemName: "trophy")
@@ -289,14 +291,9 @@ struct FamilyMemberView: View {
                             if isClicked {
                                 Text("Copied!")
                                     .font(.caption)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
                                     .foregroundColor(Color.baseText)
-                                    .cornerRadius(12)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .strokeBorder(Color.baseText, lineWidth: 2)
-                                    )
+                                    .padding(10)
+                                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
                                     .transition(.opacity.combined(with: .move(edge: .top)))
                                 
                             }
@@ -322,7 +319,6 @@ struct FamilyMemberView: View {
                                 
                                 Text("Wish to join someone else's Family instead?")
                                     .foregroundStyle(Color.baseText)
-                                
                                 
                                 Button("Remove Family"){
                                     confirmFamilyDeletion = true

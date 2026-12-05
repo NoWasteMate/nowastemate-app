@@ -127,7 +127,7 @@ struct AddProductView: View {
 
 
                     if let productInsight {
-                        ProductInsightCard(productInsight: productInsight)
+                        ProductInsightCard(productInsight: productInsight, notifyDaily: $notifyDaily)
                             .transition(.opacity)
                     }
                     //run check to get the product type

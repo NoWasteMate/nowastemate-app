@@ -31,6 +31,8 @@ struct EditProductView: View {
     @State private var category: ProductCategory
     @State private var expiryDate = Date()
     @State private var showDatePicker = false
+    @State private var notifyDaily: Bool
+    @State private var notifyNearExpiry: Bool
     
     init(product: Product) {
         self.product = product
@@ -43,6 +45,8 @@ struct EditProductView: View {
         } else {
             _expiryDate = State(initialValue: Date())
         }
+        _notifyDaily = State(initialValue: product.notifyDaily ?? false)
+        _notifyNearExpiry = State(initialValue: product.notifyNearExpiry ?? false)
     }
     
     // going to take the AddProductView code and see if it works
@@ -125,6 +129,36 @@ struct EditProductView: View {
                     .tint(.primary)
                     
                     if category != .produce {
+                        VStack {
+                            HStack{
+                                Toggle("Remind Me Daily", isOn: $notifyDaily)
+                                    .tint(.green)
+                                    .foregroundStyle(Color.baseText)
+                            
+                            }
+                            Divider()
+                            HStack{
+                                Toggle("Remind Me Near Expiry", isOn: $notifyNearExpiry)
+                                    .tint(.green)
+                                    .foregroundStyle(Color.baseText)
+                            }
+                        
+                        }.frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
+                            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                            .padding(.horizontal, 24)
+                    } else {
+                        HStack{
+                            Toggle("Remind Me Daily", isOn: $notifyDaily)
+                                .tint(.green)
+                                .foregroundStyle(Color.baseText)
+                        }.frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
+                            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                            .padding(.horizontal, 24)
+                    }
+                    
+                    if category != .produce {
                         Text("Expiry Date").fontWeight(.bold)
                             .foregroundStyle(.primary)
                         
@@ -198,6 +232,12 @@ struct EditProductView: View {
                             if category != .produce {
                                 updatedProduct.dateExpiration = ISO8601DateFormatter().string(from: expiryDate)
                             }
+                            if category == .produce {
+                                updatedProduct.notifyNearExpiry = false
+                            } else {
+                                updatedProduct.notifyNearExpiry = notifyNearExpiry
+                            }
+                            updatedProduct.notifyDaily = notifyDaily
 
                             productVM.editProduct(for: user, product: updatedProduct) {
                                 dismiss()

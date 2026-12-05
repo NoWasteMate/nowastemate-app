@@ -117,7 +117,7 @@ class AuthViewModel: ObservableObject {
                 center.removeAllPendingNotificationRequests()
                                     
                 for product in self.productVM?.products ?? [] {
-                        NotificationService.shared.schedule(product: product, notificationDays: notificationDays, notificationHour: notificationDays)
+                        NotificationService.shared.schedule(product: product, notificationDays: notificationDays, notificationHour: notificationHour)
                 }
                     
                     

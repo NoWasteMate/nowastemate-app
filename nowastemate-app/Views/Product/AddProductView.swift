@@ -37,7 +37,7 @@ struct AddProductView: View {
     @State private var isExpiryScanned = false
     
     @State private var notifyNearExpiry: Bool = true
-    @State private var notifyDaily: Bool = false
+    @State private var notifyDaily: Bool = true
 
     // Suggestions only show while typing and dissapear once they are picked
     // https://www.hackingwithswift.com/quick-start/swiftui/how-to-dismiss-the-keyboard-for-a-textfield
@@ -182,17 +182,28 @@ struct AddProductView: View {
 //                    .tint(.white)
                     
                     if !isProduce {
-                        HStack{
-                            Toggle("Remind me near expiry", isOn: $notifyNearExpiry)
-                                .tint(.green)
-                                .foregroundStyle(Color.baseText)
+                        
+                        VStack {
+                            HStack{
+                                Toggle("Remind Me Daily", isOn: $notifyDaily)
+                                    .tint(.green)
+                                    .foregroundStyle(Color.baseText)
+                            
+                            }
+                            Divider()
+                            HStack{
+                                Toggle("Remind Me Near Expiry", isOn: $notifyNearExpiry)
+                                    .tint(.green)
+                                    .foregroundStyle(Color.baseText)
+                            }
+                        
                         }.frame(maxWidth: .infinity, alignment: .leading)
                             .padding(16)
                             .glassEffect(.regular, in: .rect(cornerRadius: 24))
                             .padding(.horizontal, 24)
                     } else {
                         HStack{
-                            Toggle("Remind me daily about this product", isOn: $notifyDaily)
+                            Toggle("Remind Me Daily", isOn: $notifyDaily)
                                 .tint(.green)
                                 .foregroundStyle(Color.baseText)
                         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -200,6 +211,7 @@ struct AddProductView: View {
                             .glassEffect(.regular, in: .rect(cornerRadius: 24))
                             .padding(.horizontal, 24)
                     }
+                    
                     
                     if !isProduce {
                         Text("Expiry Date").fontWeight(.bold)
@@ -300,7 +312,8 @@ struct AddProductView: View {
                             category: category,
                             categoryTags: categoryTags,
                             notifyDaily: notifyDaily,
-                            notifyNearExpiry: notifyNearExpiry
+                            notifyNearExpiry: notifyNearExpiry,
+                            productInsight: productInsight
                         )
                         
                         productVM.addProducts(for: user, product: userInputtedProduct) {

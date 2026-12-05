@@ -126,6 +126,7 @@ struct Product: Identifiable, Codable {
     
     var notifyDaily: Bool?
     var notifyNearExpiry: Bool?
+    var productInsight: ProductInsight?
 }
 
 // nil fields are left out of the JSON, so no quantity = whole product

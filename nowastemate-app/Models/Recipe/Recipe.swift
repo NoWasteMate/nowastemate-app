@@ -40,6 +40,7 @@ struct Recipe: Codable, Identifiable {
     let createdAt: String
     let category: RecipeCategory?
     let imageUrl: URL?
+    let dietaryRestrictions: [DietaryRestrictions]
     
     // Apple's example is non optional so we adapt it here for our optional imagURL
     // https://developer.apple.com/videos/play/wwdc2026/269/?time=1278

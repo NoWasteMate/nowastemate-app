@@ -231,7 +231,8 @@ extension Recipe {
             instructions: [],
             createdAt: "2026-09-15T00:00:00Z",
             category: category,
-            imageUrl: nil
+            imageUrl: nil,
+            dietaryRestrictions: []
         )
     }
 
@@ -263,7 +264,8 @@ extension Recipe {
             ],
             createdAt: "2026-10-12T00:00:00Z",
             category: .pasta,
-            imageUrl: nil
+            imageUrl: nil,
+            dietaryRestrictions: [.vegetarian]
         )
     }
 }

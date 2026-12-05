@@ -35,6 +35,9 @@ struct AddProductView: View {
     
     @State private var showExpiryScanner = false
     @State private var isExpiryScanned = false
+    
+    @State private var notifyNearExpiry: Bool = true
+    @State private var notifyDaily: Bool = true
 
     // Suggestions only show while typing and dissapear once they are picked
     // https://www.hackingwithswift.com/quick-start/swiftui/how-to-dismiss-the-keyboard-for-a-textfield
@@ -124,7 +127,7 @@ struct AddProductView: View {
 
 
                     if let productInsight {
-                        ProductInsightCard(productInsight: productInsight)
+                        ProductInsightCard(productInsight: productInsight, notifyDaily: $notifyDaily)
                             .transition(.opacity)
                     }
                     //run check to get the product type
@@ -179,6 +182,38 @@ struct AddProductView: View {
 //                    .tint(.white)
                     
                     if !isProduce {
+                        
+                        VStack {
+                            HStack{
+                                Toggle("Remind Me Daily", isOn: $notifyDaily)
+                                    .tint(.green)
+                                    .foregroundStyle(Color.baseText)
+                            
+                            }
+                            Divider()
+                            HStack{
+                                Toggle("Remind Me Near Expiry", isOn: $notifyNearExpiry)
+                                    .tint(.green)
+                                    .foregroundStyle(Color.baseText)
+                            }
+                        
+                        }.frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
+                            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                            .padding(.horizontal, 24)
+                    } else {
+                        HStack{
+                            Toggle("Remind Me Daily", isOn: $notifyDaily)
+                                .tint(.green)
+                                .foregroundStyle(Color.baseText)
+                        }.frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
+                            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                            .padding(.horizontal, 24)
+                    }
+                    
+                    
+                    if !isProduce {
                         Text("Expiry Date").fontWeight(.bold)
                             .foregroundStyle(.primary)
                         
@@ -218,6 +253,7 @@ struct AddProductView: View {
                             .fullScreenCover(isPresented: $showExpiryScanner) {
                                 ExpiryScanView(onConfirm: applyScannedDate)
                             }
+                            
                             
                         }
                         
@@ -263,6 +299,10 @@ struct AddProductView: View {
                         if name == prefill?.name {
                             categoryTags = prefill?.categoryTags
                         }
+                        //ensure we do not try to schedule if its produce
+                        if isProduce {
+                            notifyNearExpiry = false
+                        }
 
                         let userInputtedProduct = Product(
                             name: trimmedName,
@@ -270,7 +310,10 @@ struct AddProductView: View {
                             createdAt: "",
                             dateExpiration: isProduce ? nil :  ISO8601DateFormatter().string(from: expiryDate),
                             category: category,
-                            categoryTags: categoryTags
+                            categoryTags: categoryTags,
+                            notifyDaily: notifyDaily,
+                            notifyNearExpiry: notifyNearExpiry,
+                            productInsight: productInsight
                         )
                         
                         productVM.addProducts(for: user, product: userInputtedProduct) {

@@ -395,15 +395,12 @@ class ProductViewModel: ObservableObject {
                     self.products[index] = product
                     //after update, we schedule the notification
                     //https://stackoverflow.com/questions/46437880/unnotificationrequest-requires-unique-identifier-but-fires-on-duplicates-too
-                    //since we use the uuid of the product, it will override any previous notification that exists for the product and schedule a new one
                     //using the product id will allow us to manage the notifications easily
                     //clearing the notification in case of a scenario where they backdate or similar where schedule would terminate
-                    let center = UNUserNotificationCenter.current()
-                    //wipe the existing scheduled notification
-                    if let id = product.id {
-                        center.removePendingNotificationRequests(withIdentifiers: [id])
-                    }
-                                        
+                    //wipe the existing scheduled notification(s)
+                    NotificationService.shared.cancel(product: product)
+                    
+                    //set them up again with changes if needed
                     NotificationService.shared.schedule(product: product, notificationDays: self.authVM?.userInfo?.notificationDays ?? 1, notificationHour: self.authVM?.userInfo?.notificationHour ?? 9)
                 }
                 if let index = self.familyProducts.firstIndex(where: {

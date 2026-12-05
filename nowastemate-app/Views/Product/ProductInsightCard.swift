@@ -10,8 +10,7 @@ import SwiftUI
 struct ProductInsightCard: View {
     let productInsight: ProductInsight
 
-    // TODO: schedule daily reminder
-    @State private var notifyDaily = true
+    @Binding var notifyDaily: Bool
 
     var body: some View {
         // backend sends null when there's nothing to show
@@ -38,8 +37,11 @@ struct ProductInsightCard: View {
 
                 if insight == .spoiledEarly || insight == .easilyForgotten {
                     Divider()
-                    Toggle("Notify me about this item daily", isOn: $notifyDaily)
-                        .tint(.green)
+                    if notifyDaily {
+                        Text("We will add a note to your daily reminder.")
+                    } else {
+                        Text("Enable daily reminder to have note added")
+                    }
                 }
             }
             // Stops short messages making a skinny card
@@ -59,26 +61,3 @@ struct ProductInsightCard: View {
     }
 }
 
-#if DEBUG
-#Preview(traits: .appEnvironment) {
-    ScrollView {
-        VStack(spacing: 16) {
-            ProductInsightCard(productInsight: ProductInsight(insight: .greatJob, scope: .user))
-            ProductInsightCard(productInsight: ProductInsight(insight: .arrivedDamaged, scope: .user))
-            ProductInsightCard(productInsight: ProductInsight(insight: .storedIncorrectly, scope: .user))
-            ProductInsightCard(productInsight: ProductInsight(insight: .overbought, scope: .user))
-            ProductInsightCard(productInsight: ProductInsight(insight: .spoiledEarly, scope: .user))
-            ProductInsightCard(productInsight: ProductInsight(insight: .easilyForgotten, scope: .family))
-        }
-    }
-    // Glass needs something behind it to show up
-    .background(
-        LinearGradient(colors: [
-            Color("ProductListGradientPrimary"),
-            Color("ProductListGradientSecondary")
-        ], startPoint: .top, endPoint: .bottom)
-        .ignoresSafeArea()
-    )
-    .preferredColorScheme(.dark)
-}
-#endif

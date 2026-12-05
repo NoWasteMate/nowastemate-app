@@ -18,11 +18,15 @@ struct CategoryWasteView: View {
         
     @State var isFamily: Bool
     
-
     var body: some View {
         ZStack {
-            LinearGradient(gradient: Gradient(colors: [.editUserDarkGradient, .editUserLightGradient]), startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
+            if (isFamily){
+                MeshBackground(palette: .score(analyticsVM.wasteScore?.family?.rating))
+                    .ignoresSafeArea()
+            } else {
+                MeshBackground(palette: .score(analyticsVM.wasteScore?.user.rating))
+                    .ignoresSafeArea()
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     
@@ -32,7 +36,8 @@ struct CategoryWasteView: View {
                             Text(isFamily ? "Family Waste Overview" : "User Waste Overview")
                             //https://sarunw.com/posts/swiftui-text-font/
                                 .font(.title)
-                                .foregroundColor(.white)
+                                .fontDesign(.serif)
+                                .foregroundColor(Color.baseText)
                                 .padding(.bottom, 20)
                                 .frame(maxWidth: .infinity, alignment: .center)
                                 .multilineTextAlignment(.center)
@@ -43,35 +48,34 @@ struct CategoryWasteView: View {
                                 .frame(width: 100, height: 100)
                                 .frame(maxWidth: .infinity)
                                 .symbolVariant(.circle)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.baseText)
                                 .padding(.bottom, 20)
 
                             
                             //https://www.hackingwithswift.com/forums/swiftui/swiftui-foreach-iterating-over-an-array-of-key-value-pairs/21069
                             if let categories = analyticsVM.categoryWasteResults?.sorted(by: {$0.value > $1.value}) {
+                                                                
                                 ForEach(categories, id: \.key) { key, value in
+                                    let category = ProductCategory(rawValue: key) ?? .other
+
                                     HStack {
-                                        Text(key.capitalized).foregroundStyle(Color.white)
-                                        
+                                        Label(key.capitalized, systemImage: category.systemImage).foregroundStyle(.primary)
+                                                                                
                                         Spacer()
                                         //https://www.reddit.com/r/SwiftUI/comments/wbl7vh/double_in_text_with_1_decimal/
                                         //https://www.swiftbysundell.com/articles/formatting-numbers-in-swift/
-                                        let str = String(format: "%.1f", value)
+                                        let str = String(format: "%.f", value)
                                         
                                         HStack {
-                                            Text("\(str)%").foregroundStyle(Color.white)
+                                            Text("\(str)%").foregroundStyle(Color.baseText)
                                         }
                                         
                                         
                                     }
-                                    .foregroundColor(.black)
+                                    .foregroundColor(Color.baseText)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding()
-                                    .glassEffect(.clear, in: .rect(cornerRadius: 10))                  .overlay(
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .stroke(.white, lineWidth: 1)
-                                    )
-                                    .padding(.horizontal, 12)
+                                    .padding(16)
+                                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
                                 }
                             } else if let message = analyticsVM.categoryWasteErrorMessage {
                                 Text(message)

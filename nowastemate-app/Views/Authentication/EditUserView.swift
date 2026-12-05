@@ -50,33 +50,6 @@ struct EditUserView: View {
                 
                 VStack(alignment: .leading, spacing: 24) {
                     
-                    HStack {
-                        
-                        NavigationLink {
-                            FAQView()
-                        }
-                        label: {
-                            Image(systemName: "info.circle")
-                                .foregroundColor(Color.baseText)
-                                .imageScale(.small)
-                                .padding()
-                                .glassEffect(.clear.interactive(), in: .rect(cornerRadius: 30))
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .topTrailing)
-                    
-                    
-                    //title
-                    Text("Update Information")
-                    //https://sarunw.com/posts/swiftui-text-font/
-                        .font(
-                            .largeTitle
-                                .weight(.medium)
-                        )
-                        .fontDesign(.serif)
-                        .foregroundColor(Color.baseText)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                    
                     Image(systemName: "person.crop.circle.fill")
                         .resizable()
                         .scaledToFit()
@@ -197,9 +170,6 @@ struct EditUserView: View {
                                     }
                                     .pickerStyle(.menu)
                                     .tint(Color.baseText)
-
-                                    
-                                    
                                 }
                                 
                             }.foregroundStyle(Color.baseText)
@@ -242,7 +212,6 @@ struct EditUserView: View {
                                 title: Text("Incorrect Input"),
                                 message: Text(alertMessage)
                             )
-                            
                         }
                         .foregroundColor(Color.inverseBaseText)
                         .frame(maxWidth: .infinity)
@@ -266,6 +235,19 @@ struct EditUserView: View {
                     .padding()
                 }
                 .padding(.horizontal, 30)
+            }
+            .toolbar {
+                //https://holyswift.app/how-to-create-toolbar-in-swiftui/
+                NavigationLink {
+                    FAQView()
+                        .navigationTitle("Our FAQ")
+                        .navigationBarTitleDisplayMode(.inline)
+                }
+                label: {
+                    //apple applies styling for us
+                    Image(systemName: "info.circle")
+                        .foregroundColor(Color.baseText)
+                }
             }
             .onAppear {
                 email = authVM.userInfo?.email ?? ""

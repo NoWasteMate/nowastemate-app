@@ -99,7 +99,10 @@ struct HomeView: View {
                     .buttonStyle(.plain)
                     
                     NavigationLink {
+                        //https://www.hackingwithswift.com/articles/216/complete-guide-to-navigationview-in-swiftui
                         EditUserView()
+                            .navigationTitle("Edit User")
+                            .navigationBarTitleDisplayMode(.inline)
                     }
                     label: {
                         Image(systemName: "person")

@@ -32,13 +32,17 @@ enum ExpiryDateParser {
     
     // 2026 NO 15, 26 NO 15, NO 15 (year optional, Canadian YY MM DD order)
     // CFIA date markings: https://inspection.canada.ca/en/food-labels/labelling/industry/date-markings-and-storage-instructions
-    private static let monthCodeRegex = #/\b(?:(\d{4}|\d{2})\s+)?(JA|FE|MR|AL|MA|JN|JL|AU|SE|OC|NO|DE)\s+(\d{1,2})\b/#
+    private static let monthCodeRegex = #/\b(?:(\d{4}|\d{2})\s*)?(JA|FE|MR|AL|MA|JN|JL|AU|SE|OC|NO|DE)\s*(\d{1,2})\b/#
+    
+    // JUL 2027, JUL. 2027, JULY 2027 - last day of that month
+    private static let monthYearRegex = #/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\W*(\d{4})\b/#
+    private static let monthNames = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]
     
     // 15/11/2026, 11/15/26, 15.11.26
     private static let numericRegex = #/\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})\b/#
 
     private static let expiryKeywordRegex = #/\b(EXP|EXPIRY|EXPIRES|BB|BBE|BEST BEFORE|BEST BY|USE BY|MEILLEUR AVANT)\b/#
-    private static let packagedOnRegex = #/\b(PACKAGED ON|PACKED ON|EMBALLE LE|PKD|MFG|PROD|LOT)\b/#
+    private static let packagedOnRegex = #/\b(PACKAGED ON|PACKED ON|EMBALLE LE|EMPAQUETE LE|PKD|MFG|PROD|LOT)\b/#
     
     private enum Label { case expiry, packagedOn }
     
@@ -92,6 +96,7 @@ enum ExpiryDateParser {
     private static func normalize(_ raw: String) -> String {
         raw.folding(options: .diacriticInsensitive, locale: nil)
             .uppercased()
+            .replacing(#/\b(BB|MA)\s*\/\s*(BB|MA)\b/#, with: "BB")
             .split(separator: " ", omittingEmptySubsequences: false)
             .map(fixOCRDigits)
             .joined(separator: " ")
@@ -109,7 +114,8 @@ enum ExpiryDateParser {
         var fixed = ""
         for (i, char) in chars.enumerated() {
             let nextToDigit = (i > 0 && chars[i - 1].isNumber) || (i + 1 < chars.count && chars[i + 1].isNumber)
-            if let swap = swaps[char], nextToDigit {
+            let afterLetter = i > 0 && chars[i - 1].isLetter
+            if let swap = swaps[char], nextToDigit, !afterLetter {
                 fixed.append(swap)
             } else {
                 fixed.append(char)
@@ -143,6 +149,14 @@ enum ExpiryDateParser {
             
             guard let date else { continue }
             result.append(Match(location: m.range.lowerBound, date: date, yearWasMissing: year == nil))
+        }
+        
+        for m in line.matches(of: monthYearRegex) {
+            guard let month = monthNames.firstIndex(of: String(m.1)), let year = Int(m.2),
+                  let first = makeDate(year: year, month: month + 1, day: 1, calendar: calendar),
+                  let days = calendar.range(of: .day, in: .month, for: first)?.count,
+                  let date = makeDate(year: year, month: month + 1, day: days, calendar: calendar) else { continue }
+            result.append(Match(location: m.range.lowerBound, date: date, yearWasMissing: false))
         }
         
         for m in line.matches(of: numericRegex) {
@@ -229,6 +243,12 @@ enum ExpiryDateParser {
         ["EXP 27 FE 31"],
         ["BB 2O26-11-1S"],
         ["BB:2026-11-15"],
+        ["JUL . 2027"],
+        ["BEST BEFORE", "JULY 2027"],
+        ["BB/MA 26 NO 15"],
+        ["BEST BEFORE 26NO15"],
+        ["EMPAQUETÉ LE 26 NO 01"],
+        ["MAY CONTAIN 2027"],
     ]
     return List(cases, id: \.self) { lines in
         let found = ExpiryDateParser.candidates(lines: lines, now: now)

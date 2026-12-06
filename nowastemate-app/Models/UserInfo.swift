@@ -36,5 +36,26 @@ enum DietaryRestrictions: String, Codable, CaseIterable, Identifiable {
     case vegetarian = "Vegetarian"
     case wheat = "Wheat"
     
+    var tagName: String {
+        switch self {
+        case .egg: return "Egg-free"
+        case .fish: return "Fish-free"
+        case .keto: return "Keto"
+        case .milk: return "Milk-free"
+        case .mustard: return "Mustard-free"
+        case .paleo: return "Paleo"
+        case .peanut: return "Peanut-free"
+        case .pescetarian: return "Pescetarian"
+        case .raw: return "Raw"
+        case .shellfish: return "Shellfish-free"
+        case .soy: return "Soy-free"
+        case .sugar: return "Sugar-free"
+        case .sulphite: return "Sulphite-free"
+        case .tree_nut: return "Tree nut-free"
+        case .vegan: return "Vegan"
+        case .vegetarian: return "Vegetarian"
+        case .wheat: return "Wheat-free"
+        }
+    }
 
 }

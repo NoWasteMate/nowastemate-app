@@ -41,7 +41,8 @@ struct CategoryWasteView: View {
                                 .symbolVariant(.circle)
                                 .foregroundStyle(Color.baseText)
                                 .padding(.bottom, 20)
-
+                            
+                            //no special logic needed here if they havent logged enough, as they cannot reach the screen if so.
                             
                             //https://www.hackingwithswift.com/forums/swiftui/swiftui-foreach-iterating-over-an-array-of-key-value-pairs/21069
                             if let categories = analyticsVM.categoryWasteResults?.sorted(by: {$0.value > $1.value}) {

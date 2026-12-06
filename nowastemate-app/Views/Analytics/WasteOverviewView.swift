@@ -28,7 +28,7 @@ struct WasteOverviewView: View {
         showsFamily && analyticsVM.wasteScore?.family != nil
     }
 
-    private var shownScore: WasteScore? {
+    var shownScore: WasteScore? {
         guard let summary = analyticsVM.wasteScore else { return nil }
         if isShowingFamily, let family = summary.family {
             return family
@@ -129,10 +129,10 @@ struct WasteOverviewView: View {
                 .frame(minHeight: trendMinHeight)
 
             if (isShowingFamily){
-                Top3CategoryWaste(isShowingFamily: true)
+                Top3CategoryWaste(isShowingFamily: true, shownScore: shownScore)
                     
             } else {
-                Top3CategoryWaste(isShowingFamily: false)
+                Top3CategoryWaste(isShowingFamily: false, shownScore: shownScore)
                     
             }
 
@@ -282,73 +282,87 @@ private struct Top3CategoryWaste: View {
     @EnvironmentObject var analyticsVM: AnalyticsViewModel
     @EnvironmentObject var familyVM: FamilyViewModel
         
-    @State var isShowingFamily: Bool
+    var isShowingFamily: Bool
+    //passing along the score, so i can hide the rows if needed
+    var shownScore: WasteScore?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             
-            Section {
-                
-                NavigationLink{
-                    if (isShowingFamily){
-                        CategoryWasteView(isFamily: true)
-                            .navigationTitle("Family Category Waste")
-                            .navigationBarTitleDisplayMode(.inline)
-                    } else {
-                        CategoryWasteView(isFamily: false)
-                            .navigationTitle("User Category Waste")
-                            .navigationBarTitleDisplayMode(.inline)
-                    }
-                } label: {
+            if shownScore?.productsNeeded == 0 {
+            
+                Section {
                     
-                    VStack(alignment: .leading, spacing: 12) {
-
-                        Text("What Category Gets Wasted Most?")
-                        //https://sarunw.com/posts/swiftui-text-font/
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-
-                        
-                        //https://www.hackingwithswift.com/forums/swiftui/swiftui-foreach-iterating-over-an-array-of-key-value-pairs/21069
-                        //https://stackoverflow.com/questions/57254547/limit-element-in-foreach-in-swift-ui
-                        if let categories = analyticsVM.categoryWasteResults?.sorted(by: {$0.value > $1.value}) {
-                            ForEach(categories.prefix(3), id: \.key) { key, value in
-                                // Same fallback to Other as decoding a Product
-                                let category = ProductCategory(rawValue: key) ?? .other
-                                HStack {
-                                    Label(key.capitalized, systemImage: category.systemImage).foregroundStyle(.primary)
-                                    
-                                    Spacer()
-                                    //https://www.reddit.com/r/SwiftUI/comments/wbl7vh/double_in_text_with_1_decimal/
-                                    //https://www.swiftbysundell.com/articles/formatting-numbers-in-swift/
-                                    let str = String(format: "%.f", value)
-                                    
-                                    HStack {
-                                        Text("\(str)%").foregroundStyle(.primary)
-                                    }
-                                    
-                                    
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(16)
-                                .glassEffect(.regular, in: .rect(cornerRadius: 24))
-                            }
-                        } else if let message = analyticsVM.categoryWasteErrorMessage {
-                            Text(message)
-                                .foregroundStyle(.primary)
+                    NavigationLink{
+                        if (isShowingFamily){
+                            CategoryWasteView(isFamily: true)
+                                .navigationTitle("Family Category Waste")
+                                .navigationBarTitleDisplayMode(.inline)
+                        } else {
+                            CategoryWasteView(isFamily: false)
+                                .navigationTitle("User Category Waste")
+                                .navigationBarTitleDisplayMode(.inline)
                         }
+                    } label: {
                         
-                        Text("Tap to see Waste for all categories")
-                        //https://sarunw.com/posts/swiftui-text-font/
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 12) {
+                            
+                            Text("What Category Gets Wasted Most?")
+                            //https://sarunw.com/posts/swiftui-text-font/
+                                .font(.headline)
+                                .foregroundStyle(.primary)
+                            
+                            
+                            //https://www.hackingwithswift.com/forums/swiftui/swiftui-foreach-iterating-over-an-array-of-key-value-pairs/21069
+                            //https://stackoverflow.com/questions/57254547/limit-element-in-foreach-in-swift-ui
+                            if let categories = analyticsVM.categoryWasteResults?.sorted(by: {$0.value > $1.value}) {
+                                ForEach(categories.prefix(3), id: \.key) { key, value in
+                                    // Same fallback to Other as decoding a Product
+                                    let category = ProductCategory(rawValue: key) ?? .other
+                                    HStack {
+                                        Label(key.capitalized, systemImage: category.systemImage).foregroundStyle(.primary)
+                                        
+                                        Spacer()
+                                        //https://www.reddit.com/r/SwiftUI/comments/wbl7vh/double_in_text_with_1_decimal/
+                                        //https://www.swiftbysundell.com/articles/formatting-numbers-in-swift/
+                                        let str = String(format: "%.f", value)
+                                        
+                                        HStack {
+                                            Text("\(str)%").foregroundStyle(.primary)
+                                        }
+                                        
+                                        
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(16)
+                                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                                }
+                            } else if let message = analyticsVM.categoryWasteErrorMessage {
+                                Text(message)
+                                    .foregroundStyle(.primary)
+                            }
+                            
+                            Text("Tap to see Waste for all categories")
+                            //https://sarunw.com/posts/swiftui-text-font/
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Stops the link tinting the text blue
+                    .buttonStyle(.plain)
                 }
-                // Stops the link tinting the text blue
-                .buttonStyle(.plain)
                 
+            } else {
+                Text("What Category Gets Wasted Most?")
+                //https://sarunw.com/posts/swiftui-text-font/
+                    .font(.headline)
+                    .foregroundStyle(.primary)
                 
+                Text("Finish marking products to see your overview")
+                //https://sarunw.com/posts/swiftui-text-font/
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
             
         }

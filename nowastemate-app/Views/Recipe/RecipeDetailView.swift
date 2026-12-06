@@ -76,6 +76,22 @@ struct RecipeDetailView: View {
                                 .font(.system(.largeTitle, design: .serif))
                             Text(current.description)
                                 .font(.title3)
+
+                            // Only shows tags for the viewer's own restrictions so it stays short
+                            // Going through allCases keeps the tags in the same order on every recipe
+                            let viewerRestrictions = authVM.userInfo?.dietaryRestrictions ?? []
+                            let matchingTags = DietaryRestrictions.allCases.filter { restriction in
+                                let viewerFollows = viewerRestrictions.contains(restriction)
+                                let recipeIsSafe = current.dietaryRestrictions.contains(restriction)
+                                return viewerFollows && recipeIsSafe
+                            }
+                            let tagNames = matchingTags.map { $0.tagName }
+                            if !tagNames.isEmpty {
+                                // Reads as "Vegan, Egg-free and Milk-free" in the user's language
+                                // https://www.hackingwithswift.com/quick-start/swiftui/how-to-format-text-inside-text-views
+                                Text(tagNames, format: .list(type: .and))
+                                    .foregroundStyle(.secondary)
+                            }
                         }
 
                         HStack {

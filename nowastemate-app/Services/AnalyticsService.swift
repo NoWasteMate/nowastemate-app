@@ -272,7 +272,6 @@ struct AnalyticsService: AnalyticsServiceProtocol {
                 }
                 do {
                     let members = try JSONDecoder().decode([LeaderboardFamilyMember].self, from: data)
-                            print(members)
                               completionHandler(.success(members))
                 }
                 

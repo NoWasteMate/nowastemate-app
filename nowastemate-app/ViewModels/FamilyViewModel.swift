@@ -54,7 +54,8 @@ class FamilyViewModel: ObservableObject {
         service.postFamily(user: user, title: title) { result in
             DispatchQueue.main.async {
                 switch result {
-                case .success(let success):
+                //using wildcard as suggested by xcode since value is not needed
+                case .success(_):
                     self.errorMessage = nil
                     //ensure UI is updated with new name
                     self.findFamilyMembers(for: user)
@@ -73,7 +74,7 @@ class FamilyViewModel: ObservableObject {
         service.joinFamily(user: user, code: code){ result in
             DispatchQueue.main.async {
                 switch result {
-                case .success(let success):
+                case .success(_):
                     self.errorMessage = nil
                     //ensure UI is updated with new name
                     self.findFamilyMembers(for: user)
@@ -164,7 +165,7 @@ class FamilyViewModel: ObservableObject {
             self.service.updateFamilyName(user: user, title: title) { result in
                 DispatchQueue.main.async {
                     switch result {
-                    case .success(let success):
+                    case .success(_):
                         self.errorMessage = nil
                         //ensure UI is updated with new name
                         self.findExistingFamily(for: user)
@@ -181,7 +182,7 @@ class FamilyViewModel: ObservableObject {
             self.service.updateOwner(user: user, member: member) { result in
                 DispatchQueue.main.async {
                     switch result {
-                    case .success(let success):
+                    case .success(_):
                         self.errorMessage = nil
                         //ensure UI is updated with new name
                         self.findExistingFamily(for: user)
@@ -197,7 +198,7 @@ class FamilyViewModel: ObservableObject {
             self.service.deleteFamilyMembership(user: user, member: member) { result in
                 DispatchQueue.main.async {
                     switch result {
-                    case .success(let success):
+                    case .success(_):
                         self.errorMessage = nil
                         //ensure UI is updated with new name
                         self.findFamilyMembers(for: user)
@@ -213,7 +214,7 @@ class FamilyViewModel: ObservableObject {
                 self.service.deleteOwnMembership(user: user, member: member) { result in
                     DispatchQueue.main.async {
                         switch result {
-                        case .success(let success):
+                        case .success(_):
                             self.errorMessage = nil
                             //ensure UI is updated with new name
                             self.family = nil
@@ -231,7 +232,7 @@ class FamilyViewModel: ObservableObject {
                 self.service.deleteFamily(user: user) { result in
                     DispatchQueue.main.async {
                         switch result {
-                        case .success(let success):
+                        case .success(_):
                             self.errorMessage = nil
                             //ensure UI is updated with new name
                             self.family = nil

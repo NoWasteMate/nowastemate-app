@@ -67,14 +67,9 @@ struct PasswordResetView: View {
 
                     TextField("", text: $email)
                         .textInputAutocapitalization(.never)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 5)
-                        .foregroundStyle(Color.baseText)
-
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.baseText, lineWidth: 1)
-                        )
+                        .padding(10)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 12))
+                    
                     if (!isEmailValid && !email.isEmpty){
                         Text("Please ensure you enter a valid email")
                             .transition(.slide)

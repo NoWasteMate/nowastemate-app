@@ -59,9 +59,10 @@ struct FamilyMemberView: View {
                     label: {
                         Image(systemName: "trophy")
                             .foregroundColor(Color.baseText)
-                            .imageScale(.small)
-                            .padding()
-                            .glassEffect(.clear.interactive(), in: .rect(cornerRadius: 30))
+                        //match style from homeview
+                            .font(.title3.weight(.medium))
+                            .frame(width: 48, height: 48)
+                            .glassEffect(.regular.interactive(), in: .circle)
                     }
                     
                 }.padding(.bottom, 20)
@@ -73,9 +74,7 @@ struct FamilyMemberView: View {
                             if familyVM.family != nil && familyVM.familyMembers != nil {
                                 
                                 VStack(spacing: 8) {
-                                    
                                     HStack (spacing: 4) {
-                                        
                                         Text(familyVM.family?.title ?? "")
                                             .font(.title2)
                                             .foregroundColor(Color.baseText)

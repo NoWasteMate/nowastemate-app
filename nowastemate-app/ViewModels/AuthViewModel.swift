@@ -52,7 +52,7 @@ class AuthViewModel: ObservableObject {
         }
     }
         
-    func signUp(email: String, password: String, firstName: String, lastName: String, dietaryRestrictions: [DietaryRestrictions], completion: @escaping (Error?) -> Void = { _ in }) {
+    func signUp(email: String, password: String, firstName: String, lastName: String, dietaryRestrictions: [DietaryRestrictions], completion: @escaping (Error?) -> Void) {
         authService.signUp(email: email, password: password) { error in
             if let error = error {
                 print("Sign Up Error:", error.localizedDescription)
@@ -91,17 +91,21 @@ class AuthViewModel: ObservableObject {
     func createUser(email: String, firstName: String, lastName: String, dietaryRestrictions: [DietaryRestrictions]) {
         authService.syncUser(email: email, firstName: firstName, lastName: lastName, dietaryRestrictions: dietaryRestrictions) { result in
                 switch result {
-                case .success(let success):
-                    self.errorMessage = nil
-                    self.findUser()
+                //using wildcard, dont need the value
+                case .success(_):
+                    DispatchQueue.main.async {
+                        self.errorMessage = nil
+                        self.findUser()
+                    }
                 case .failure(let error):
-                    self.errorMessage = error.localizedDescription
+                    DispatchQueue.main.async {
+                        self.errorMessage = error.localizedDescription
+                    }
                 }
             }
-        
     }
     
-    func editRequest(email: String, firstName: String, lastName: String, dietaryRestrictions: [DietaryRestrictions], notificationDays: Int, notificationHour: Int, completion: @escaping (Error?) -> Void = { _ in }){
+    func editRequest(email: String, firstName: String, lastName: String, dietaryRestrictions: [DietaryRestrictions], notificationDays: Int, notificationHour: Int, completion: @escaping (Error?) -> Void){
             self.authService.editUser(email: email, firstName: firstName, lastName: lastName, dietaryRestrictions: dietaryRestrictions, notificationDays: notificationDays, notificationHour: notificationHour) { error in
                 DispatchQueue.main.async {
                 if let error = error {
@@ -109,7 +113,6 @@ class AuthViewModel: ObservableObject {
                     completion(error)
                     return
                 }
-                    
                 //we need this so that once preferences are updated we update the notifications
                 //this is to avoid an edge-case where user logs out, and does not log back in for a while, it would still use old notification preferences
                 let center = UNUserNotificationCenter.current()
@@ -119,8 +122,6 @@ class AuthViewModel: ObservableObject {
                 for product in self.productVM?.products ?? [] {
                         NotificationService.shared.schedule(product: product, notificationDays: notificationDays, notificationHour: notificationHour)
                 }
-                    
-                    
                 self.signOut()
                 completion(nil)
             }
@@ -142,7 +143,6 @@ class AuthViewModel: ObservableObject {
                         print(self.errorMessage)
                     }
                 }
-                
         }
     }
     
@@ -155,7 +155,6 @@ class AuthViewModel: ObservableObject {
                     self.resetStatus = error.localizedDescription
                     return
                 }
-                
                 self.resetStatus = "Success"
             }
         }

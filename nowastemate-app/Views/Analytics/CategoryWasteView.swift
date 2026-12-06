@@ -33,15 +33,6 @@ struct CategoryWasteView: View {
                     Section {
                         VStack {
                             
-                            Text(isFamily ? "Family Waste Overview" : "User Waste Overview")
-                            //https://sarunw.com/posts/swiftui-text-font/
-                                .font(.title)
-                                .fontDesign(.serif)
-                                .foregroundColor(Color.baseText)
-                                .padding(.bottom, 20)
-                                .frame(maxWidth: .infinity, alignment: .center)
-                                .multilineTextAlignment(.center)
-                            
                             Image(systemName: isFamily ? "person.2" : "person")
                                 .resizable()
                                 .scaledToFit()
@@ -79,7 +70,7 @@ struct CategoryWasteView: View {
                                 }
                             } else if let message = analyticsVM.categoryWasteErrorMessage {
                                 Text(message)
-                                    .foregroundStyle(Color.white)
+                                    .foregroundStyle(Color.red)
                             }
                         }
                         .frame(maxWidth: .infinity, minHeight: 164)

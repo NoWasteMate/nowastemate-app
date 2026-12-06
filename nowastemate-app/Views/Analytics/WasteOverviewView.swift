@@ -130,8 +130,10 @@ struct WasteOverviewView: View {
 
             if (isShowingFamily){
                 Top3CategoryWaste(isShowingFamily: true)
+                    
             } else {
                 Top3CategoryWaste(isShowingFamily: false)
+                    
             }
 
         }
@@ -290,8 +292,12 @@ private struct Top3CategoryWaste: View {
                 NavigationLink{
                     if (isShowingFamily){
                         CategoryWasteView(isFamily: true)
+                            .navigationTitle("Family Category Waste")
+                            .navigationBarTitleDisplayMode(.inline)
                     } else {
                         CategoryWasteView(isFamily: false)
+                            .navigationTitle("User Category Waste")
+                            .navigationBarTitleDisplayMode(.inline)
                     }
                 } label: {
                     

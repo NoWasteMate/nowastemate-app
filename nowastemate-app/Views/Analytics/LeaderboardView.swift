@@ -183,7 +183,7 @@ struct LeaderboardView: View {
                                     
                                 
                                 
-                            } else if let message = analyticsVM.categoryWasteErrorMessage {
+                            } else if let message = analyticsVM.familyLeaderboardErrorMessage {
                                 Text(message)
                                     .foregroundStyle(.red)
                             }

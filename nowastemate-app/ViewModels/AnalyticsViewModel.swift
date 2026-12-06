@@ -30,6 +30,7 @@ class AnalyticsViewModel: ObservableObject {
     @Published var categoryWasteErrorMessage: String?
     
     @Published var familyLeaderboard: [LeaderboardFamilyMember]?
+    @Published var familyLeaderboardErrorMessage: String?
     
     @Published var wasteRisks: [ProductWasteRisk] = []
     
@@ -209,7 +210,7 @@ class AnalyticsViewModel: ObservableObject {
                 }
             case .failure(let error):
                 DispatchQueue.main.async {
-                    self.categoryWasteErrorMessage = error.localizedDescription
+                    self.familyLeaderboardErrorMessage = error.localizedDescription
                 }
             }
         }
@@ -218,7 +219,9 @@ class AnalyticsViewModel: ObservableObject {
     func pickedProduce(for user: User, produceItem: ProduceItem){
         service.postPickedProduce(user: user, produceItem: produceItem) { result in
             switch result {
-            case .success(let pick):
+            //using wildcard since we dont need the value it brings https://docs.swift.org/latest/documentation/the-swift-programming-language/patterns/
+            //suggested by xcode to silence warning
+            case .success(_):
                 DispatchQueue.main.async {
                     //no action needed
                 }

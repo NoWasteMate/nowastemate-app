@@ -11,6 +11,11 @@ import SwiftUI
 import FirebaseAuth
 import Combine
 
+enum RecipeScope {
+    case personal
+    case family
+}
+
 // https://medium.com/@minalkewat/modern-mvvm-in-swiftui-2025-the-clean-architecture-youve-been-waiting-for-72a7d576648e
 // Updated to newer architecture for observable view models
 @Observable
@@ -25,6 +30,30 @@ final class RecipeViewModel: ObservableObject {
     var isSavingFeedback = false
     var isSavingRecipe = false
     var errorMessage: String?
+
+    var scope: RecipeScope = .personal
+    var familyRecipes: [Recipe] = []
+    var hasLoadedFamilyRecipes = false
+
+    // what Saved Recipes shows for the picked scope
+    var visibleRecipes: [Recipe] {
+        switch scope {
+        case .personal:
+            return recipes
+        case .family:
+            return familyRecipes
+        }
+    }
+
+    var hasLoadedVisibleRecipes: Bool {
+        switch scope {
+        case .personal:
+            return hasLoadedRecipes
+        case .family:
+            return hasLoadedFamilyRecipes
+        }
+    }
+
     //Lets previews (& future unit tests) pass a mock service with sample data + defaults to the .shared version for the app
     // https://www.swiftbysundell.com/articles/mocking-in-swift/
     private let service: RecipeServiceProtocol

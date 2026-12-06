@@ -33,6 +33,8 @@ struct AppPreviewEnvironment: PreviewModifier {
         recipeVM.hasLoadedRecipes = true
         recipeVM.suggestedRecipes = Recipe.suggestedPreviewSamples
         recipeVM.hasLoadedSuggestedRecipes = true
+        recipeVM.familyRecipes = Recipe.familyPreviewSamples
+        recipeVM.hasLoadedFamilyRecipes = true
 
         let analyticsVM = AnalyticsViewModel(service: PreviewAnalyticsService())
         analyticsVM.wasteTrend = .previewSample(period: .week)

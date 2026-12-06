@@ -218,6 +218,16 @@ extension Recipe {
         Array(previewSamples.prefix(3))
     }
 
+    // Two samples owned by another member so the family list shows owner badges
+    static var familyPreviewSamples: [Recipe] {
+        var samples = Array(previewSamples.prefix(2))
+        for index in samples.indices {
+            samples[index].ownerId = "preview-member"
+            samples[index].ownerName = "Julius"
+        }
+        return samples
+    }
+
     static func preview(category: RecipeCategory?) -> Recipe {
         Recipe(
             id: category?.rawValue ?? "uncategorised",

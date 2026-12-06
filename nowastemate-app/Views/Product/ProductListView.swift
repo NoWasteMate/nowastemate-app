@@ -281,11 +281,6 @@ struct ProductListView: View {
                 //this can later be used to track when we do not get it right
                 //placeholder for the classification, as alert loads before we populate the data.
                 Button("\(classifications?[0].label.capitalized ?? "Placeholder")") {
-                    
-                    //cant find the produce in the dict
-                    //this should never happen but setting it up just in case
-                    
-                    
                     guard let user = authVM.user else { return }
 
                     //set up the post call with the expected produce and what was actually picked

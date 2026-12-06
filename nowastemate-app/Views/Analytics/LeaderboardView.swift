@@ -148,7 +148,7 @@ struct LeaderboardView: View {
                                     .padding(.horizontal, 12)
                                     
                             
-                            //https://www.programiz.com/swift-programming/library/dictionary/contains
+                            //https://www.tutorialspoint.com/swift/swift_array_contains_function.htm
                             
                                     
                                     if (members.contains(where: {$0.score == nil})){
@@ -158,7 +158,7 @@ struct LeaderboardView: View {
                                             VStack (spacing: 10){
                                                 
                                                 if members.contains(where: {$0.id != authVM.user?.uid && $0.score == nil }) {
-                                                    Text("Some Family Members do not have enough products logged and have been omitted")
+                                                    Text("Some Family Members do not 5 products logged and have been omitted")
                                                         .padding()
                                                         .frame(maxWidth: .infinity, alignment: .leading)
                                                         .glassEffect(.clear.interactive().tint(Color("CardColor")), in:.rect(cornerRadius: 12))
@@ -166,7 +166,7 @@ struct LeaderboardView: View {
                                                 
                                                 
                                                 if members.contains(where: {$0.id == authVM.user?.uid && $0.score == nil }) {
-                                                    Text("Your user does not have enough products logged and has been omitted")
+                                                    Text("Your user does not have 5 products logged and has been omitted")
                                                         .padding()
                                                         .frame(maxWidth: .infinity, alignment: .leading)
                                                         .glassEffect(.clear.interactive().tint(Color("CardColor")), in:.rect(cornerRadius: 12))

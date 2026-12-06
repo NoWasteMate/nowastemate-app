@@ -32,9 +32,7 @@ struct ClassificationService {
             //wrapping it for vision to process image
             self.vnModel = try VNCoreMLModel(for: model)
             
-            let desc = model.modelDescription
-            print(desc.inputDescriptionsByName.values.first as Any)
-            
+            let desc = model.modelDescription            
 
 
         } catch {

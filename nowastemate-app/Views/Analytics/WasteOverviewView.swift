@@ -36,6 +36,21 @@ struct WasteOverviewView: View {
         return summary.user
     }
 
+    private var scopeTitle: String {
+        if isShowingFamily {
+            return "Family"
+        }
+        return "Personal"
+    }
+
+    // Same colour as the background glow so the buttons match it
+    private var glowColor: Color {
+        if let rating = shownScore?.rating {
+            return Color(rating.colorName)
+        }
+        return Color("HomeGlow")
+    }
+
     private var scoreText: String {
         guard let score = shownScore?.score else { return "—" }
         return "\(score)"
@@ -89,16 +104,13 @@ struct WasteOverviewView: View {
             .safeAreaBar(edge: .top) { tabPicker }
             .safeAreaInset(edge: .bottom) {
                 if analyticsVM.wasteScore?.family != nil {
-                    
-                    familyLeaderboardButton
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal)
-                        .padding(.bottom, 8)
-                    
-                    familyToggleButton
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.horizontal)
-                        .padding(.bottom, 8)
+                    HStack {
+                        familyLeaderboardButton
+                        Spacer()
+                        familyToggleButton
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 24)
                 }
             }
         }
@@ -147,14 +159,22 @@ struct WasteOverviewView: View {
         Button {
             showsFamily.toggle()
         } label: {
-            Image(systemName: isShowingFamily ? "person.2" : "person")
-                .font(.title3)
-                .fontWeight(.semibold)
-                .frame(width: 28, height: 28)
+            VStack(spacing: 4) {
+                Image(systemName: isShowingFamily ? "person.2" : "person")
+                    .font(.system(size: 20, weight: .semibold))
+                Text(scopeTitle)
+                    .font(.caption.weight(.semibold))
+            }
+            .frame(width: GenerateRecipeButton.size, height: GenerateRecipeButton.size)
+            .glassEffect(.regular.tint(glowColor.opacity(0.6)).interactive(), in: .circle)
+            // Snaps to the new icon, text and colour. The tap's glass bounce was fading the old ones over the new
+            // https://www.avanderlee.com/swiftui/disable-animations-transactions/
+            // https://developer.apple.com/documentation/swiftui/view/transaction(value:_:)
+            .transaction(value: isShowingFamily) { transaction in
+                transaction.animation = nil
+            }
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .controlSize(.large)
+        .buttonStyle(.plain)
     }
     
     private var familyLeaderboardButton: some View {
@@ -164,14 +184,17 @@ struct WasteOverviewView: View {
                 .navigationBarTitleDisplayMode(.inline)
         }
         label: {
-            Image(systemName: "trophy")
-                .font(.title3)
-                .fontWeight(.semibold)
-                .frame(width: 28, height: 28)
+            VStack(spacing: 4) {
+                Image(systemName: "trophy")
+                    .font(.system(size: 20, weight: .semibold))
+                // Shorter than "Leaderboard?" so it fits the circle
+                Text("Ranking")
+                    .font(.caption.weight(.semibold))
+            }
+            .frame(width: GenerateRecipeButton.size, height: GenerateRecipeButton.size)
+            .glassEffect(.regular.tint(glowColor.opacity(0.6)).interactive(), in: .circle)
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .controlSize(.large)
+        .buttonStyle(.plain)
     }
 
     private var scoreBlock: some View {

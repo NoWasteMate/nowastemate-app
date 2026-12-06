@@ -180,7 +180,8 @@ struct ProductListView: View {
                         productVM.reloadCurrentScope(for: user)
                         analyticsVM.loadWasteRisks(for: user, family: productVM.scope == .family)
                     }
-                }.padding(20)
+                }
+                .padding([.horizontal, .top], 20)
             }
             // reference: https://www.hackingwithswift.com/quick-start/swiftui/how-to-present-a-new-view-using-sheets
             // https://www.swiftbysundell.com/articles/backgrounds-and-overlays-in-swiftui/
@@ -193,7 +194,22 @@ struct ProductListView: View {
                     scanButton
                 }
                 .padding(.horizontal, 24)
-                .padding(.bottom, 24) 
+                .padding(.top, 44)
+                .padding(.bottom, 24)
+                .background {
+                    // Fades the list behind the buttons so they don't clash with the rows
+                    LinearGradient(
+                        stops: [
+                            .init(color: Color("MeshBackground").opacity(0), location: 0),
+                            .init(color: Color("MeshBackground").opacity(0.92), location: 0.45),
+                            .init(color: Color("MeshBackground"), location: 1)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .ignoresSafeArea(edges: .bottom)
+                    .allowsHitTesting(false)
+                }
             }
             // reference: https://developer.apple.com/documentation/swiftui/view/task(id:priority:_:)
             .overlay(alignment: .top) {
@@ -399,12 +415,10 @@ struct ProductListView: View {
                 Text("Scan")
                     .font(.caption.weight(.semibold))
             }
-            .foregroundStyle(.white)
-            .frame(width: 72, height: 72)
-            .background(Color("ProductListButton"))
-            .clipShape(Circle())
-            .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+            .frame(width: GenerateRecipeButton.size, height: GenerateRecipeButton.size)
+            .glassEffect(.regular.tint(Color("ProductGlowFaded")).interactive(), in: .circle)
         }
+        .buttonStyle(.plain)
     }
     
     private var produceButton: some View {
@@ -424,12 +438,11 @@ struct ProductListView: View {
                 Text("Produce")
                     .font(.caption.weight(.semibold))
             }
-            .foregroundStyle(.white)
-            .frame(width: 72, height: 72)
-            .background(Color("ProductListButton"))
-            .clipShape(Circle())
-            .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+            .frame(width: GenerateRecipeButton.size, height: GenerateRecipeButton.size)
+            // Deeper green from the mesh so the glass stays dark instead of milky
+            .glassEffect(.regular.tint(Color("ProductGlowFaded")).interactive(), in: .circle)
         }
+        .buttonStyle(.plain)
     }
     
     private var addButton: some View {
@@ -443,12 +456,11 @@ struct ProductListView: View {
                 Text("Add")
                     .font(.caption.weight(.semibold))
             }
-            .foregroundStyle(.white)
-            .frame(width: 72, height: 72)
-            .background(Color("ProductListButton"))
-            .clipShape(Circle())
-            .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+            .frame(width: GenerateRecipeButton.size, height: GenerateRecipeButton.size)
+            // Deeper green from the mesh so the glass stays dark instead of milky
+            .glassEffect(.regular.tint(Color("ProductGlowFaded")).interactive(), in: .circle)
         }
+        .buttonStyle(.plain)
     }
     
     // the scope of personal/family and functions for clickable pills

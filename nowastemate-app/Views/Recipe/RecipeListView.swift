@@ -78,8 +78,8 @@ struct RecipeListView: View {
                     .safeAreaInset(edge: .bottom) {
                         GenerateRecipeButton(isLoading: recipeVM.isGenerating, searchText: searchQuery) { showGenerateSheet = true }
                         .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.horizontal)
-                        .padding(.bottom, 8)
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 24)
                     }
                 }
             }
@@ -108,8 +108,10 @@ struct GenerateRecipeButton: View {
     let searchText: String
     let action: () -> Void
 
-    // Standard floating button size. Static so the product list buttons can use it later
-    static let size: CGFloat = 56
+    // Static so the other floating buttons match it
+    static let size: CGFloat = 76
+    // Shorter pill so a long search doesn't look like a big slab
+    private let pillHeight: CGFloat = 56
     // Longest search shown on the pill. The sheet still gets the whole thing
     private let maxShownSearchLength = 30
 
@@ -120,6 +122,7 @@ struct GenerateRecipeButton: View {
             Group {
                 if isLoading {
                     ProgressView()
+                        .frame(width: Self.size, height: Self.size)
                 } else if !searchText.isEmpty {
                     // Grows into a pill while searching so it's clear what it will make
                     Label {
@@ -128,19 +131,20 @@ struct GenerateRecipeButton: View {
                             .lineLimit(1)
                     } icon: {
                         Image(systemName: "sparkles")
+                            .font(.title3.weight(.semibold))
                     }
-                    // Only the pill gets side padding so the round button doesn't stretch into an oval
                     .padding(.horizontal, 16)
+                    .frame(height: pillHeight)
                 } else {
-                    Label("Generate Recipe", systemImage: "sparkles")
-                        .labelStyle(.iconOnly)
+                    VStack(spacing: 4) {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 20, weight: .semibold))
+                        Text("Generate")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .frame(width: Self.size, height: Self.size)
                 }
             }
-            // Same font used in both so the icon doesn't shrink when it grows into the pill
-            .font(.title3.weight(.semibold))
-            // Never narrower than it is tall so it stays round when not searching
-            .frame(minWidth: Self.size)
-            .frame(height: Self.size)
             // Glass button style only takes a tint from iOS 26.1 so the effect goes on directly
             .glassEffect(.regular.tint(Color("RecipeGlow").opacity(0.6)).interactive(), in: .capsule)
         }

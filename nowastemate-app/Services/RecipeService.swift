@@ -13,6 +13,7 @@ import FirebaseAuth
 // around 22mins
 protocol RecipeServiceProtocol {
     func getAllRecipes(user: User, completionHandler: @escaping (Result<[Recipe], Error>) -> Void)
+    func getFamilyRecipes(user: User, completionHandler: @escaping (Result<[Recipe], Error>) -> Void)
     func generateRecipe(user: User, request: GenerateRecipeRequest, completionHandler: @escaping (Result<Void, Error>) -> Void)
     func deleteRecipe(user: User, recipeId: String, completionHandler: @escaping (Result<Void, Error>) -> Void)
     func getSuggestedRecipes(user: User, completionHandler: @escaping (Result<[Recipe], Error>) -> Void)
@@ -70,6 +71,41 @@ struct RecipeService: RecipeServiceProtocol {
                 
                 catch {
                     print(error)
+                }
+            }
+            task.resume()
+        }
+    }
+
+    func getFamilyRecipes(user: User, completionHandler: @escaping (Result<[Recipe], Error>) -> Void) {
+
+        user.getIDTokenForcingRefresh(true) { idToken, error in
+            if let error = error {
+                completionHandler(.failure(error))
+                return
+            }
+            let url = URL(string: "\(AppConfig.baseUrl)/familyRecipes")!
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.addValue("Bearer \(idToken ?? "")", forHTTPHeaderField: "Authorization")
+
+            let task = URLSession.shared.dataTask(with: request) { data, response, error in
+                if let error = error {
+                    completionHandler(.failure(error))
+                    return
+                }
+
+                guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200,
+                      let data = data else {
+                    completionHandler(.failure(URLError(.badServerResponse)))
+                    return
+                }
+
+                do {
+                    let recipes = try JSONDecoder().decode([Recipe].self, from: data)
+                    completionHandler(.success(recipes))
+                } catch {
+                    completionHandler(.failure(error))
                 }
             }
             task.resume()

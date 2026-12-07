@@ -6,15 +6,18 @@
 //
 
 import SwiftUI
+import FirebaseAuth
 
 struct RecipeListView: View {
     
     @State private var searchText = ""
     @State private var showGenerateSheet = false
-
+    @State private var showJoinFamilyPrompt = false
+    @State private var showFamilyScreen = false
     @EnvironmentObject var recipeVM: RecipeViewModel
     @EnvironmentObject var productVM: ProductViewModel
     @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var familyVM: FamilyViewModel
 
     // Autocomplete adds a space after the word so "chicken " would miss everything. remove whitespace. 
     private var searchQuery: String {
@@ -70,6 +73,32 @@ struct RecipeListView: View {
                             SubtitleHeader(subtitleText: "Saved Recipes")
                                 .padding(.horizontal, 20)
 
+                            // Same Personal and Family chips as the product list
+                            HStack(spacing: 8) {
+                                Button {
+                                    recipeVM.scope = .personal
+                                } label: {
+                                    RecipeScopeChip(title: "Personal", isSelected: recipeVM.scope == .personal)
+                                }
+
+                                Button {
+                                    if familyVM.hasFamily {
+                                        recipeVM.scope = .family
+                                        // Load the family list the first time Family is picked
+                                        if !recipeVM.hasLoadedFamilyRecipes, let user = authVM.user {
+                                            recipeVM.loadFamilyRecipes(for: user)
+                                        }
+                                    } else {
+                                        showJoinFamilyPrompt = true
+                                    }
+                                } label: {
+                                    RecipeScopeChip(title: "Family", isSelected: recipeVM.scope == .family, isUnavailable: !familyVM.hasFamily)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .padding(.horizontal, 20)
+                            .padding(.bottom, 12)
+
                             GeneratedRecipeList(searchText: searchQuery)
                             Spacer()
                         }
@@ -102,6 +131,27 @@ struct RecipeListView: View {
                     }
                 }
             }
+            // Same prompt as picking Family on the product list without a family
+            .alert("Join a family first", isPresented: $showJoinFamilyPrompt) {
+                Button("Go to Families") {
+                    showFamilyScreen = true
+                }
+                Button("Not now", role: .cancel) {
+                }
+            } message: {
+                Text("Create or join a family to see everyone's recipes together")
+            }
+            .navigationDestination(isPresented: $showFamilyScreen) {
+                FamilyView()
+            }
+        }
+        // Leaving the family drops back to your own recipes
+        .onChange(of: familyVM.hasFamily) {
+            if !familyVM.hasFamily {
+                recipeVM.scope = .personal
+                recipeVM.familyRecipes = []
+                recipeVM.hasLoadedFamilyRecipes = false
+            }
         }
         .sheet(isPresented: $showGenerateSheet) {
             
@@ -115,6 +165,9 @@ struct RecipeListView: View {
                 productVM.loadProducts(for: user)
                 recipeVM.loadRecipes(for: user)
                 recipeVM.loadSuggestedRecipes(for: user)
+                if familyVM.hasFamily {
+                    recipeVM.loadFamilyRecipes(for: user)
+                }
             }
         }
     }
@@ -225,10 +278,10 @@ struct GeneratedRecipeList: View {
     // https://www.hackingwithswift.com/quick-start/swiftui/how-to-add-a-search-bar-to-filter-your-data
     private var filteredRecipes: [Recipe] {
         if searchText.isEmpty {
-            return recipeVM.recipes
+            return recipeVM.visibleRecipes
         }
 
-        return recipeVM.recipes.filter { recipe in
+        return recipeVM.visibleRecipes.filter { recipe in
             let nameMatches = recipe.recipeName.localizedCaseInsensitiveContains(searchText)
             let ingredientMatches = recipe.ingredients.contains { $0.name.localizedCaseInsensitiveContains(searchText) }
             return nameMatches || ingredientMatches
@@ -236,7 +289,7 @@ struct GeneratedRecipeList: View {
     }
 
     var body: some View {
-        if !recipeVM.hasLoadedRecipes {
+        if !recipeVM.hasLoadedVisibleRecipes {
             ProgressView()
                 .padding(48)
         } else {
@@ -251,17 +304,24 @@ struct GeneratedRecipeList: View {
                     // Stops the link tinting the card text blue
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button("Edit", systemImage: "pencil") {
-                            editingRecipe = recipe
+                        // Ensures other family members' recipes can't be edited or deleted
+                        let canModify = recipe.ownerId == nil || recipe.ownerId == authVM.user?.uid
+
+                        if canModify {
+                            Button("Edit", systemImage: "pencil") {
+                                editingRecipe = recipe
+                            }
                         }
 
                         Button("I Made This", systemImage: "fork.knife") {
                             feedbackRecipe = recipe
                         }
 
-                        Button("Delete", systemImage: "trash", role: .destructive) {
-                            recipeToDelete = recipe
-                            showDeleteConfirm = true
+                        if canModify {
+                            Button("Delete", systemImage: "trash", role: .destructive) {
+                                recipeToDelete = recipe
+                                showDeleteConfirm = true
+                            }
                         }
                     }
                 }
@@ -295,9 +355,16 @@ struct ListGlassCard: View {
     let recipe: Recipe
     var isRow = false
     @EnvironmentObject var productVM: ProductViewModel
+    @EnvironmentObject var familyVM: FamilyViewModel
 
     private let imageHeight: CGFloat = 112
     private let rowImageSize: CGFloat = 96
+
+    // position of owner in family list -> palette colour
+    private var ownerColor: Color {
+        let index = familyVM.familyMembers?.firstIndex { $0.member == recipe.ownerId } ?? 0
+        return OwnerBadge.palette[index % OwnerBadge.palette.count]
+    }
 
     var body: some View {
         // Falls back to the count the recipe was generated with
@@ -351,6 +418,9 @@ struct ListGlassCard: View {
                     }
                 }
                 .clipped()
+                // clipped only crops drawing, so scaledToFill photos still stole taps from the chips above
+                // https://oleb.net/2022/clipped-hit-testing/
+                .contentShape(.rect)
 
             VStack(alignment: .leading, spacing: 8) {
                 // Keeps two lines of room so short names don't make shorter cards
@@ -386,7 +456,19 @@ struct ListGlassCard: View {
                         .foregroundStyle(.tertiary)
                         .fixedSize()
                     }
+
+                    // Only family recipes have an owner. Just the initial from the product list's owner badge. Bigger so it sits with the icons
+                    if let ownerName = recipe.ownerName {
+                        Spacer(minLength: 0)
+
+                        Text(String(ownerName.prefix(1)).uppercased())
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 20, height: 20)
+                            .background(ownerColor, in: Circle())
+                    }
                 }
+                .frame(height: 20)
                 .lineLimit(1)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -398,6 +480,7 @@ struct ListGlassCard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .clipShape(.rect(cornerRadius: 24))
         .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .contentShape(.rect(cornerRadius: 24))
     }
 
     private func icon(for category: RecipeCategory?) -> String {
@@ -444,6 +527,7 @@ struct SuggestedRecipeCard: View {
             }
             .clipShape(.rect(cornerRadius: 24))
             .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
+            .contentShape(.rect(cornerRadius: 24))
     }
 
     private var cardText: some View {
@@ -469,8 +553,58 @@ struct SuggestedRecipeCard: View {
     }
 }
 
+// Same look as the scope chips on the product list
+private struct RecipeScopeChip: View {
+    var title: String
+    var isSelected: Bool
+    var isUnavailable = false
+
+    var body: some View {
+        let chip = Text(title)
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background {
+                if isSelected {
+                    Color.primary.opacity(0.15)
+                } else {
+                    Color.primary.opacity(0.05)
+                }
+            }
+            .clipShape(Capsule())
+
+        // Faded but still tappable so it can say why
+        if isUnavailable {
+            chip.opacity(0.45)
+        } else {
+            chip
+        }
+    }
+}
+
 #if DEBUG
 #Preview(traits: .appEnvironment) {
     RecipeListView()
+}
+
+// Starts on Family so the chip and owner badges show without tapping
+#Preview("In a family", traits: .appEnvironment) {
+    let familyVM = FamilyViewModel(service: PreviewFamilyService())
+    familyVM.family = Family(title: "Family Preview")
+    familyVM.familyMembers = [FamilyMember(member: "preview-member", firstName: "Julius")]
+
+    let recipeVM = RecipeViewModel(service: PreviewRecipeService())
+    recipeVM.recipes = Recipe.previewSamples
+    recipeVM.hasLoadedRecipes = true
+    recipeVM.suggestedRecipes = Recipe.suggestedPreviewSamples
+    recipeVM.hasLoadedSuggestedRecipes = true
+    recipeVM.familyRecipes = Recipe.familyPreviewSamples
+    recipeVM.hasLoadedFamilyRecipes = true
+    recipeVM.scope = .family
+
+    // These replace the default family and recipe view models from the trait
+    return RecipeListView()
+        .environmentObject(familyVM)
+        .environmentObject(recipeVM)
 }
 #endif

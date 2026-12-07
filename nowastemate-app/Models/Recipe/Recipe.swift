@@ -41,6 +41,9 @@ struct Recipe: Codable, Identifiable {
     let category: RecipeCategory?
     let imageUrl: URL?
     let dietaryRestrictions: [DietaryRestrictions]
+    // Only filled in on the family list
+    var ownerId: String?
+    var ownerName: String?
     
     // Apple's example is non optional so we adapt it here for our optional imagURL
     // https://developer.apple.com/videos/play/wwdc2026/269/?time=1278

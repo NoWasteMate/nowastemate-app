@@ -62,7 +62,7 @@ struct SignUpView: View {
 
                     TextField("", text: $firstName)
                         .padding(10)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                        .glassEffect(.regular, in: .rect(cornerRadius: 12))
                     
                     Text("Last Name")
                         .font(.headline)
@@ -70,7 +70,7 @@ struct SignUpView: View {
 
                     TextField("", text: $lastName)
                         .padding(10)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                        .glassEffect(.regular, in: .rect(cornerRadius: 12))
                     
                     Text("Dietary Restrictions?")
                     .font(.headline)
@@ -100,7 +100,7 @@ struct SignUpView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(10)
-                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                    .glassEffect(.regular, in: .rect(cornerRadius: 12))
                     .tint(Color.baseText)
 
                     
@@ -112,7 +112,7 @@ struct SignUpView: View {
                     TextField("", text: $email)
                         .textInputAutocapitalization(.never)
                         .padding(10)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                        .glassEffect(.regular, in: .rect(cornerRadius: 12))
                     
                     if (!isEmailValid && !email.isEmpty){
                         Text("Please ensure you enter a valid email")
@@ -126,7 +126,7 @@ struct SignUpView: View {
 
                     SecureField("", text: $password)
                         .padding(10)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                        .glassEffect(.regular, in: .rect(cornerRadius: 12))
                         
 
                     Text("Repeat Password")
@@ -137,7 +137,7 @@ struct SignUpView: View {
                     //adding the rounded border
                     SecureField("", text: $confirmPassword)
                         .padding(10)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                        .glassEffect(.regular, in: .rect(cornerRadius: 12))
 
 
                     Button(!isFormValid ? "Please enter your details" : isFormValid ? "Sign Up" : "Please enter your details"){

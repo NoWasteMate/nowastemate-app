@@ -152,6 +152,17 @@ struct HomeView: View {
             if !productVM.hasLoadedProducts, let user = authVM.user {
                 productVM.loadProducts(for: user)
             }
+            // Loaded up front so recipe cards count what the family has too. Without a family this is just an empty list
+            if !productVM.hasLoadedFamilyProducts, let user = authVM.user {
+                productVM.loadFamilyProducts(for: user)
+            }
+            // Same for recipes so the Recipes tab is ready on first open
+            if !recipeVM.hasLoadedRecipes, let user = authVM.user {
+                recipeVM.loadRecipes(for: user)
+            }
+            if !recipeVM.hasLoadedSuggestedRecipes, let user = authVM.user {
+                recipeVM.loadSuggestedRecipes(for: user)
+            }
             // Every appear so the score refreshes after marking a product
             if let user = authVM.user {
                 analyticsVM.loadWasteScore(for: user)

@@ -121,6 +121,8 @@ struct RecipeDetailView: View {
                                 HStack(spacing: 8) {
                                     Image(systemName: icon(for: availability))
                                         .foregroundStyle(iconColour(for: availability))
+                                        // The house is wider than the circles and pushed its name over
+                                        .frame(width: 24)
                                     // Language model sends plain lowercase names like "chicken breast"
                                     Text(ingredient.name.capitalized)
                                     Spacer()
@@ -227,6 +229,7 @@ struct RecipeDetailView: View {
     private func icon(for availability: IngredientAvailability) -> String {
         switch availability {
         case .owned: return "checkmark.circle.fill"
+        case .familyOwned: return "house.fill"
         case .missing: return "xmark.circle"
         case .unknown: return "circle.dotted"
         }
@@ -234,7 +237,7 @@ struct RecipeDetailView: View {
 
     private func iconColour(for availability: IngredientAvailability) -> Color {
         switch availability {
-        case .owned: return .green
+        case .owned, .familyOwned: return .green
         case .missing: return .secondary
         case .unknown: return .secondary.opacity(0.6)
         }

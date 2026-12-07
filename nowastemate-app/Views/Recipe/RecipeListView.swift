@@ -147,7 +147,7 @@ struct RecipeListView: View {
                 productVM.loadProducts(for: user)
                 recipeVM.loadRecipes(for: user)
                 recipeVM.loadSuggestedRecipes(for: user)
-                if recipeVM.hasLoadedFamilyRecipes {
+                if familyVM.hasFamily {
                     recipeVM.loadFamilyRecipes(for: user)
                 }
             }

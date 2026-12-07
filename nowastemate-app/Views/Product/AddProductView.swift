@@ -110,19 +110,21 @@ struct AddProductView: View {
 //                                .padding(.horizontal, 4)
 //                        }
 
-                        ZStack {
-                            // Invisible pill that keeps one row of space, so the fields below don't jump
-                            // A real pill instead of a fixed height, so it still matches with larger text sizes
-                            // https://developer.apple.com/documentation/swiftui/view/hidden()
-                            Button("Suggestion") {}
-                                .buttonStyle(.glass)
-                                .hidden()
+                        // Only while typing so there's no empty gap under the name the rest of the time
+                        if nameIsFocused {
+                            ZStack {
+                                // Invisible pill that keeps one row of space, so the fields below don't jump
+                                // A real pill instead of a fixed height, so it still matches with larger text sizes
+                                // https://developer.apple.com/documentation/swiftui/view/hidden()
+                                Button("Suggestion") {}
+                                    .buttonStyle(.glass)
+                                    .hidden()
 
-                            if nameIsFocused {
                                 nameSuggestions
                             }
+                            .frame(maxWidth: .infinity)
+                            .transition(.opacity)
                         }
-                        .frame(maxWidth: .infinity)
                     }.padding(8)
 
 
@@ -330,6 +332,8 @@ struct AddProductView: View {
                     .opacity(isFormValid && !productVM.isSavingProduct ? 1 : 0.3)
                 }
                 .animation(.easeInOut, value: productInsight?.insight)
+                // Slides the fields below down and back up as the suggestion row opens and closes
+                .animation(.smooth, value: nameIsFocused)
             }
             
         }
@@ -421,7 +425,7 @@ struct AddProductView: View {
     }
 }
 
-private struct SuggestionRow: View {
+struct SuggestionRow: View {
     var types: [ProductType]
     // https://swiftwithmajid.com/2019/11/06/the-power-of-closures-in-swiftui/
     var onPick: (ProductType) -> Void

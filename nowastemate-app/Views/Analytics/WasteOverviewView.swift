@@ -110,7 +110,22 @@ struct WasteOverviewView: View {
                         familyToggleButton
                     }
                     .padding(.horizontal, 24)
+                    .padding(.top, 44)
                     .padding(.bottom, 24)
+                    .background {
+                        // Same fade as Inventory since the buttons sit on both sides
+                        LinearGradient(
+                            stops: [
+                                .init(color: Color("MeshBackground").opacity(0), location: 0),
+                                .init(color: Color("MeshBackground").opacity(0.92), location: 0.45),
+                                .init(color: Color("MeshBackground"), location: 1)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .ignoresSafeArea(edges: .bottom)
+                        .allowsHitTesting(false)
+                    }
                 }
             }
         }
@@ -230,11 +245,13 @@ struct WasteOverviewView: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(scoreText)
                     .font(.system(size: 64, weight: .bold))
+                    .contentTransition(.numericText(value: Double(shownScore?.score ?? 0)))
                 if shownScore?.score != nil {
                     Text("pts")
                         .font(.title3)
                 }
             }
+            .animation(.smooth(duration: 0.8), value: shownScore?.score)
 
             if let productsNeeded = shownScore?.productsNeeded, productsNeeded > 0 {
                 Text(productsNeededText)

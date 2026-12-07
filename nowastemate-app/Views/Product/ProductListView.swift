@@ -114,10 +114,10 @@ struct ProductListView: View {
                
                             
                 VStack{
-                    //Grocery List
+                    //My Inventory
                     HStack {
-                        Text("Grocery List")
-                            .font(.largeTitle).bold()
+                        Text("My Inventory")
+                            .font(.system(.largeTitle, design: .serif, weight: .bold))
                             .foregroundColor(.primary)
                         
                         Spacer()
@@ -201,8 +201,8 @@ struct ProductListView: View {
                     LinearGradient(
                         stops: [
                             .init(color: Color("MeshBackground").opacity(0), location: 0),
-                            .init(color: Color("MeshBackground").opacity(0.92), location: 0.45),
-                            .init(color: Color("MeshBackground"), location: 1)
+                            .init(color: Color("MeshBackground").opacity(0.7), location: 0.5),
+                            .init(color: Color("MeshBackground").opacity(0.9), location: 1)
                         ],
                         startPoint: .top,
                         endPoint: .bottom
@@ -416,7 +416,7 @@ struct ProductListView: View {
                     .font(.caption.weight(.semibold))
             }
             .frame(width: GenerateRecipeButton.size, height: GenerateRecipeButton.size)
-            .glassEffect(.regular.tint(Color("ProductGlowFaded")).interactive(), in: .circle)
+            .glassEffect(.regular.tint(Color("ProductGlow").opacity(0.6)).interactive(), in: .circle)
         }
         .buttonStyle(.plain)
     }
@@ -440,7 +440,7 @@ struct ProductListView: View {
             }
             .frame(width: GenerateRecipeButton.size, height: GenerateRecipeButton.size)
             // Deeper green from the mesh so the glass stays dark instead of milky
-            .glassEffect(.regular.tint(Color("ProductGlowFaded")).interactive(), in: .circle)
+            .glassEffect(.regular.tint(Color("ProductGlow").opacity(0.6)).interactive(), in: .circle)
         }
         .buttonStyle(.plain)
     }
@@ -458,7 +458,7 @@ struct ProductListView: View {
             }
             .frame(width: GenerateRecipeButton.size, height: GenerateRecipeButton.size)
             // Deeper green from the mesh so the glass stays dark instead of milky
-            .glassEffect(.regular.tint(Color("ProductGlowFaded")).interactive(), in: .circle)
+            .glassEffect(.regular.tint(Color("ProductGlow").opacity(0.6)).interactive(), in: .circle)
         }
         .buttonStyle(.plain)
     }
@@ -571,7 +571,9 @@ struct ProductRowView: View {
     @State private var showWasteReasons = false
     @State private var triggerDiagnosticWaste = false
     @State private var wasteDiagnostic = WasteReason.other
-    @State private var setManually = false
+
+    // Tried onChange first but it fired before the alert finished closing
+    private let alertDismissDelayMilliseconds = 350
     
     @State private var showQuantitySheet = false
     @State private var chosenOutcome = ProductOutcome.consumed
@@ -605,14 +607,12 @@ struct ProductRowView: View {
                     .foregroundColor(Color("ProductRowText"))
                     .lineLimit(1)
                 
-                HStack(spacing: 8) {
-                    
-                    ExpiryLabel(product: product)
-                    
-                    DatePill(product: product)
-                        .lineLimit(1)
-                        .fixedSize()
-                }
+                ExpiryLabel(product: product)
+
+                // Own line under the status so the pills line up row to row
+                DatePill(product: product)
+                    .lineLimit(1)
+                    .fixedSize()
                 
                 if let ownerLabel {
                     OwnerBadge(name: ownerLabel, color: ownerColor)
@@ -666,20 +666,14 @@ struct ProductRowView: View {
             //https://stackoverflow.com/questions/73616346/swiftui-how-to-hide-cancel-button-in-alert-window
             //hiding the cancel button by not using the roles
             Button("Something else", role: .destructive) {
-               setManually = true
+                Task {
+                    try? await Task.sleep(for: .milliseconds(alertDismissDelayMilliseconds))
+                    showWasteReasons = true
+                }
             }
         }, message: {
             Text("Predicted Reason: \(wasteDiagnostic.displayName)")
         })
-        //https://www.hackingwithswift.com/quick-start/swiftui/how-to-run-some-code-when-state-changes-using-onchange
-        //previous version seemed to have issue because we dismiss alert and present dialog at same time, this lets it finish first
-        .onChange(of: triggerDiagnosticWaste) {
-            if !triggerDiagnosticWaste && setManually {
-                setManually = false
-                showWasteReasons = true
-                
-            }
-        }
         // onDismiss runs once the sheet has fully closed, so the waste alert can open safely
         // https://developer.apple.com/documentation/swiftui/view/sheet(ispresented:ondismiss:content:)
         .sheet(isPresented: $showQuantitySheet, onDismiss: {

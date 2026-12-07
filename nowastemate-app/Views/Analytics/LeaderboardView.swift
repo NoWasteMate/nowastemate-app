@@ -30,7 +30,7 @@ struct LeaderboardView: View {
                 
                 ScrollView {
                     Section {
-                        VStack {
+                        VStack(spacing: 8) {
                             
                             VStack (spacing: 20) {
                                 
@@ -45,8 +45,8 @@ struct LeaderboardView: View {
                                 
                                 Text("Who prevents the most waste within the family?")
                                     .font(.headline)
-                                    .fontDesign(.serif)
-                                    .padding()
+                                    .multilineTextAlignment(.center)
+                                    .padding(.bottom, 8)
                             }
                             
                             
@@ -142,10 +142,8 @@ struct LeaderboardView: View {
                                     .foregroundColor(Color.baseText).bold()
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding()
-                                    .cornerRadius(12)
                                     
-                                    .glassEffect(.clear.interactive().tint(Color("CardColor")), in:.rect(cornerRadius: 12))
-                                    .padding(.horizontal, 12)
+                                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
                                     
                             
                             //https://www.tutorialspoint.com/swift/swift_array_contains_function.htm
@@ -155,13 +153,13 @@ struct LeaderboardView: View {
                                         
                                         DisclosureGroup("Notes"){
                                             
-                                            VStack (spacing: 10){
+                                            VStack (spacing: 8){
                                                 
                                                 if members.contains(where: {$0.id != authVM.user?.uid && $0.score == nil }) {
-                                                    Text("Some Family Members do not 5 products logged and have been omitted")
+                                                    Text("Some Family Members do not have 5 products logged and have been omitted")
                                                         .padding()
                                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                                        .glassEffect(.clear.interactive().tint(Color("CardColor")), in:.rect(cornerRadius: 12))
+                                                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
                                                 }
                                                 
                                                 
@@ -169,14 +167,14 @@ struct LeaderboardView: View {
                                                     Text("Your user does not have 5 products logged and has been omitted")
                                                         .padding()
                                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                                        .glassEffect(.clear.interactive().tint(Color("CardColor")), in:.rect(cornerRadius: 12))
+                                                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
                                                     
                                                 }
                                             }.foregroundStyle(Color.baseText).font(.footnote)
-                                                .padding()
+                                                .padding(.top, 8)
                                         
                                         }
-                                        .padding()
+                                        .padding(.vertical, 8)
                                         .foregroundStyle(Color.baseText)
                                         .tint(Color.baseText)
                                     }
@@ -192,6 +190,8 @@ struct LeaderboardView: View {
                             
                         }
                         .frame(maxWidth: .infinity, minHeight: 164)
+                        // Same 20 side margin as the other screens so rows and notes line up
+                        .padding(.horizontal, 20)
                         
                         
                     }

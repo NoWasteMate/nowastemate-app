@@ -33,6 +33,10 @@ struct EditProductView: View {
     @State private var showDatePicker = false
     @State private var notifyDaily: Bool
     @State private var notifyNearExpiry: Bool
+
+    @FocusState private var nameIsFocused: Bool
+    @State private var matchedTypeKey: String?
+    @State private var matchedName: String
     
     init(product: Product) {
         self.product = product
@@ -47,6 +51,8 @@ struct EditProductView: View {
         }
         _notifyDaily = State(initialValue: product.notifyDaily ?? false)
         _notifyNearExpiry = State(initialValue: product.notifyNearExpiry ?? false)
+        _matchedTypeKey = State(initialValue: product.productType)
+        _matchedName = State(initialValue: product.name)
     }
     
     // going to take the AddProductView code and see if it works
@@ -71,13 +77,32 @@ struct EditProductView: View {
                         .foregroundStyle(.primary)
                     VStack(alignment: .leading, spacing: 8) {
                         TextField("example: Apples", text: $name)
+                            .focused($nameIsFocused)
+                            .onChange(of: name) { _, _ in
+                                if name != matchedName {
+                                    matchedTypeKey = nil
+                                }
+                            }
                             .padding()
                             .background(.fill.tertiary)
                             .cornerRadius(12)
+
+                        if nameIsFocused {
+                            ZStack {
+                                // Keeps the row height while there's nothing to suggest
+                                Button("Suggestion") {}
+                                    .buttonStyle(.glass)
+                                    .hidden()
+
+                                nameSuggestions
+                            }
+                            .frame(maxWidth: .infinity)
+                            .transition(.opacity)
+                        }
                     }.padding(8)
                     
                     //run check to get the product type
-                    if let productTypeCard = productVM.findProductType(for: product.productType ?? "") {
+                    if let productTypeCard = productVM.findProductType(for: matchedTypeKey ?? "") {
                         //check the object found and only generate the view if guidance exists, since this is only produce scoped
                         if (productTypeCard.pantryGuidance != nil || productTypeCard.fridgeGuidance != nil){
                             GuidanceCardView(productType: productTypeCard)
@@ -254,12 +279,36 @@ struct EditProductView: View {
                     }
                     .padding(.horizontal)
                 }
+                .animation(.smooth, value: nameIsFocused)
             }
             .onAppear { productVM.errorMessage = nil }
         }
     }
+
+    private var nameSuggestions: some View {
+        let suggestions = productVM.suggestProductTypes(text: name)
+
+        return ViewThatFits {
+            SuggestionRow(types: Array(suggestions.prefix(3)), onPick: pick)
+            SuggestionRow(types: Array(suggestions.prefix(2)), onPick: pick)
+            SuggestionRow(types: Array(suggestions.prefix(1)), onPick: pick)
+        }
+    }
+
+    private func pick(_ type: ProductType) {
+        let pickedName = type.name.capitalized
+        matchedName = pickedName
+        name = pickedName
+        matchedTypeKey = type.key
+        category = type.category
+        nameIsFocused = false
+    }
 }
 
-//#Preview {
-//    EditProductView()
-//}
+#if DEBUG
+#Preview(traits: .appEnvironment) {
+    EditProductView(product: Product(id: "preview-1", name: "Tomatoes", quantity: 4,
+                                     createdAt: "2026-09-15T00:00:00Z", category: .produce,
+                                     productType: "tomato"))
+}
+#endif

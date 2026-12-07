@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import FirebaseAuth
 
 struct RecipeListView: View {
     
@@ -281,17 +282,24 @@ struct GeneratedRecipeList: View {
                     // Stops the link tinting the card text blue
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button("Edit", systemImage: "pencil") {
-                            editingRecipe = recipe
+                        // Ensures other family members' recipes can't be edited or deleted
+                        let canModify = recipe.ownerId == nil || recipe.ownerId == authVM.user?.uid
+
+                        if canModify {
+                            Button("Edit", systemImage: "pencil") {
+                                editingRecipe = recipe
+                            }
                         }
 
                         Button("I Made This", systemImage: "fork.knife") {
                             feedbackRecipe = recipe
                         }
 
-                        Button("Delete", systemImage: "trash", role: .destructive) {
-                            recipeToDelete = recipe
-                            showDeleteConfirm = true
+                        if canModify {
+                            Button("Delete", systemImage: "trash", role: .destructive) {
+                                recipeToDelete = recipe
+                                showDeleteConfirm = true
+                            }
                         }
                     }
                 }
@@ -438,6 +446,7 @@ struct ListGlassCard: View {
                             .background(ownerColor, in: Circle())
                     }
                 }
+                .frame(height: 20)
                 .lineLimit(1)
                 .font(.caption)
                 .foregroundStyle(.secondary)

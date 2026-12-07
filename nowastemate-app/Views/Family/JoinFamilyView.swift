@@ -46,9 +46,9 @@ struct JoinFamilyView: View {
                     
                     VStack(spacing: 8) {
                         //https://stackoverflow.com/questions/57688242/swiftui-how-to-change-the-placeholder-color-of-the-textfield
-                        TextField("", text: $code, prompt: Text("Enter Family Code").foregroundColor(.baseText))
+                        TextField("", text: $code, prompt: Text("Enter Family Code"))
                             .padding(16)
-                            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                            .glassEffect(.regular, in: .rect(cornerRadius: 12))
 
                         
                         Button("Join Family"){

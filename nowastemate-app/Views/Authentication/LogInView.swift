@@ -64,7 +64,7 @@ struct LogInView: View {
                     TextField("", text: $email)
                         .textInputAutocapitalization(.never)
                         .padding(10)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                        .glassEffect(.regular, in: .rect(cornerRadius: 12))
                     if (!isEmailValid && !email.isEmpty){
                         Text("Please ensure you enter a valid email")
                             .font(.footnote)
@@ -80,7 +80,7 @@ struct LogInView: View {
                     //adding the rounded border
                     SecureField("", text: $password)
                         .padding(10)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                        .glassEffect(.regular, in: .rect(cornerRadius: 12))
                     
                     NavigationLink {
                         PasswordResetView(email: $email)

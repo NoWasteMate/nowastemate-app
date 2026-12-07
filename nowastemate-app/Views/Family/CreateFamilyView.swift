@@ -60,7 +60,7 @@ struct CreateFamilyView: View {
 
                     TextField("", text: $title, prompt: Text("Enter Family Name"))
                         .padding()
-                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                        .glassEffect(.regular, in: .rect(cornerRadius: 12))
 
                         
                     

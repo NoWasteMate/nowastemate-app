@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import FirebaseAuth
 
 struct RecipeDetailView: View {
     let recipe: Recipe
@@ -21,6 +22,14 @@ struct RecipeDetailView: View {
 
     // photo moves at 80% of the scroll speed
     private let imageParallaxAmount: CGFloat = 0.2
+
+    // Other family members' recipes can't be edited or deleted
+    private var isReadOnly: Bool {
+        if let ownerId = recipe.ownerId {
+            return ownerId != authVM.user?.uid
+        }
+        return false
+    }
 
     var body: some View {
         // Reads the saved list so an edit shows straight away. Suggested recipes aren't in it so they use what was passed in
@@ -112,6 +121,8 @@ struct RecipeDetailView: View {
                                 HStack(spacing: 8) {
                                     Image(systemName: icon(for: availability))
                                         .foregroundStyle(iconColour(for: availability))
+                                        // The house is wider than the circles and pushed its name over
+                                        .frame(width: 24)
                                     // Language model sends plain lowercase names like "chicken breast"
                                     Text(ingredient.name.capitalized)
                                     Spacer()
@@ -173,26 +184,30 @@ struct RecipeDetailView: View {
                         showFeedbackSheet = true
                     }
                 }
-                // Splits it into its own glass pill so it doesn't share one with Delete
-                // https://developer.apple.com/videos/play/wwdc2025/323/
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                if !isReadOnly {
+                    // Splits it into its own glass pill so it doesn't share one with Delete
+                    // https://developer.apple.com/videos/play/wwdc2025/323/
+                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
 
-                // Shares a pill with Delete since both change the saved recipe
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Edit Recipe", systemImage: "pencil") {
-                        showEditSheet = true
+
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Edit Recipe", systemImage: "pencil") {
+                            showEditSheet = true
+                        }
                     }
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                if isSuggested {
+            if isSuggested {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button("Save Recipe", systemImage: "bookmark") {
                         if let user = authVM.user {
                             recipeVM.saveSuggestedRecipe(for: user, poolId: current.id)
                         }
                         dismiss()
                     }
-                } else {
+                }
+            } else if !isReadOnly {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button("Delete Recipe", systemImage: "trash", role: .destructive) {
                         showDeleteConfirm = true
                     }
@@ -214,6 +229,7 @@ struct RecipeDetailView: View {
     private func icon(for availability: IngredientAvailability) -> String {
         switch availability {
         case .owned: return "checkmark.circle.fill"
+        case .familyOwned: return "house.fill"
         case .missing: return "xmark.circle"
         case .unknown: return "circle.dotted"
         }
@@ -221,7 +237,7 @@ struct RecipeDetailView: View {
 
     private func iconColour(for availability: IngredientAvailability) -> Color {
         switch availability {
-        case .owned: return .green
+        case .owned, .familyOwned: return .green
         case .missing: return .secondary
         case .unknown: return .secondary.opacity(0.6)
         }
@@ -283,6 +299,16 @@ private struct StepCardView: View {
     // NavigationStack so the toolbar shows up
     NavigationStack {
         RecipeDetailView(recipe: .detailPreviewSample)
+    }
+}
+
+#Preview("Family member's recipe", traits: .appEnvironment) {
+    var recipe = Recipe.detailPreviewSample
+    recipe.ownerId = "preview-member"
+    recipe.ownerName = "Julius"
+
+    return NavigationStack {
+        RecipeDetailView(recipe: recipe)
     }
 }
 #endif

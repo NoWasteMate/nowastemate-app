@@ -96,6 +96,9 @@ struct RootView: View {
                         if productVM.hasLoadedFamilyProducts {
                             productVM.loadFamilyProducts(for: user)
                         }
+                        if recipeVM.hasLoadedFamilyRecipes {
+                            recipeVM.loadFamilyRecipes(for: user)
+                        }
                     }
                 }
             }

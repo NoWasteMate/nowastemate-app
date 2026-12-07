@@ -21,6 +21,7 @@ import UserNotifications
 
 enum IngredientAvailability {
     case owned
+    case familyOwned
     case missing
     case unknown
 }
@@ -136,18 +137,18 @@ class ProductViewModel: ObservableObject {
 
     // compactMap allows for nil items to be in the list
     // https://developer.apple.com/documentation/swift/sequence/compactmap(_:)
-    private var ownedProductIds: Set<String> {
+    private func ownedProductIds(in products: [Product]) -> Set<String> {
         Set(products.compactMap { $0.id })
     }
 
-    private var ownedProductNames: Set<String> {
+    private func ownedProductNames(in products: [Product]) -> Set<String> {
         Set(products.map { normalizedName($0.name) })
     }
 
     // Each owned type plus every type above it, so owning "chicken-breast" also covers "chicken-meat" and "chicken"
     // Parents only list one level up, so this walks the chain with a stack like a depth first search
     // https://www.kodeco.com/661-swift-algorithm-club-swift-depth-first-search
-    private var ownedProductTypes: Set<String> {
+    private func ownedProductTypes(in products: [Product]) -> Set<String> {
         var owned: Set<String> = []
         var toVisit = products.compactMap { $0.productType }
 
@@ -479,22 +480,29 @@ class ProductViewModel: ObservableObject {
     func availability(for ingredient: Ingredient) -> IngredientAvailability {
         guard hasLoadedProducts else { return .unknown }
 
-        // Type first so "PC Free-Run Large Eggs" counts for an "egg" ingredient, then the old id/name check
-        if let productType = ingredient.productType, ownedProductTypes.contains(productType) {
+        if isMatched(ingredient, in: products) {
             return .owned
+        }
+        // The family list has the user's own products too, so it's only checked after theirs
+        if hasLoadedFamilyProducts && isMatched(ingredient, in: familyProducts) {
+            return .familyOwned
+        }
+        return .missing
+    }
+
+    private func isMatched(_ ingredient: Ingredient, in products: [Product]) -> Bool {
+        // Type first so "PC Free-Run Large Eggs" counts for an "egg" ingredient, then the old id/name check
+        if let productType = ingredient.productType, ownedProductTypes(in: products).contains(productType) {
+            return true
         }
 
         let productId = ingredient.productId ?? ""
-        let hasMatchingId = !productId.isEmpty && ownedProductIds.contains(productId)
+        let hasMatchingId = !productId.isEmpty && ownedProductIds(in: products).contains(productId)
 
         let ingredientName = normalizedName(ingredient.name)
-        let hasMatchingName = ownedProductNames.contains(ingredientName)
+        let hasMatchingName = ownedProductNames(in: products).contains(ingredientName)
 
-        if hasMatchingId || hasMatchingName {
-            return .owned
-        }
-        return .missing
-        
+        return hasMatchingId || hasMatchingName
     }
     
     // Like availability(for:) but checks one product against the ingredients, used to pre-tick products for recipe feedback
@@ -530,7 +538,11 @@ class ProductViewModel: ObservableObject {
 
     func ownedIngredientCount(in ingredients: [Ingredient]) -> Int? {
         guard hasLoadedProducts else { return nil }
-        return ingredients.filter { availability(for: $0) == .owned }.count
+        // Counts what's anywhere in the house, not just the user's own products
+        return ingredients.filter {
+            let availability = availability(for: $0)
+            return availability == .owned || availability == .familyOwned
+        }.count
     }
     
     //ref https://www.hackingwithswift.com/quick-start/concurrency/how-to-use-continuations-to-convert-completion-handlers-into-async-functions

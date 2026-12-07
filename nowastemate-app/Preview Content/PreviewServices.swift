@@ -16,6 +16,10 @@ struct PreviewRecipeService: RecipeServiceProtocol {
         completionHandler(.success(Recipe.previewSamples))
     }
 
+    func getFamilyRecipes(user: User, completionHandler: @escaping (Result<[Recipe], Error>) -> Void) {
+        completionHandler(.success(Recipe.familyPreviewSamples))
+    }
+
     func generateRecipe(user: User, request: GenerateRecipeRequest, completionHandler: @escaping (Result<Void, Error>) -> Void) {
         completionHandler(.success(()))
     }
@@ -216,6 +220,16 @@ extension Recipe {
     // The first three samples, matching the backend's limit of 3 suggestions
     static var suggestedPreviewSamples: [Recipe] {
         Array(previewSamples.prefix(3))
+    }
+
+    // Two samples owned by another member so the family list shows owner badges
+    static var familyPreviewSamples: [Recipe] {
+        var samples = Array(previewSamples.prefix(2))
+        for index in samples.indices {
+            samples[index].ownerId = "preview-member"
+            samples[index].ownerName = "Julius"
+        }
+        return samples
     }
 
     static func preview(category: RecipeCategory?) -> Recipe {

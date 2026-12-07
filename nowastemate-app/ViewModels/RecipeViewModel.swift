@@ -11,6 +11,11 @@ import SwiftUI
 import FirebaseAuth
 import Combine
 
+enum RecipeScope {
+    case personal
+    case family
+}
+
 // https://medium.com/@minalkewat/modern-mvvm-in-swiftui-2025-the-clean-architecture-youve-been-waiting-for-72a7d576648e
 // Updated to newer architecture for observable view models
 @Observable
@@ -25,6 +30,30 @@ final class RecipeViewModel: ObservableObject {
     var isSavingFeedback = false
     var isSavingRecipe = false
     var errorMessage: String?
+
+    var scope: RecipeScope = .personal
+    var familyRecipes: [Recipe] = []
+    var hasLoadedFamilyRecipes = false
+
+    // what Saved Recipes shows for the picked scope
+    var visibleRecipes: [Recipe] {
+        switch scope {
+        case .personal:
+            return recipes
+        case .family:
+            return familyRecipes
+        }
+    }
+
+    var hasLoadedVisibleRecipes: Bool {
+        switch scope {
+        case .personal:
+            return hasLoadedRecipes
+        case .family:
+            return hasLoadedFamilyRecipes
+        }
+    }
+
     //Lets previews (& future unit tests) pass a mock service with sample data + defaults to the .shared version for the app
     // https://www.swiftbysundell.com/articles/mocking-in-swift/
     private let service: RecipeServiceProtocol
@@ -43,6 +72,21 @@ final class RecipeViewModel: ObservableObject {
             }
         }
     }
+
+    func loadFamilyRecipes(for user: User) {
+        service.getFamilyRecipes(user: user) { result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let recipes):
+                    self.familyRecipes = recipes
+                    self.hasLoadedFamilyRecipes = true
+                    self.errorMessage = nil
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+        }
+    }
     
     func generateRecipe(for user: User, request: GenerateRecipeRequest){
         self.isGenerating = true
@@ -52,6 +96,9 @@ final class RecipeViewModel: ObservableObject {
                 self.isGenerating = false
                 if case .success = result {
                     self.loadRecipes(for: user)
+                    if self.hasLoadedFamilyRecipes {
+                        self.loadFamilyRecipes(for: user)
+                    }
                 }
             }
         }
@@ -63,6 +110,7 @@ final class RecipeViewModel: ObservableObject {
                 switch result {
                 case .success:
                     self.recipes.removeAll { $0.id == recipe.id }
+                    self.familyRecipes.removeAll { $0.id == recipe.id }
                     self.errorMessage = nil
                 case .failure(let error):
                     self.errorMessage = error.localizedDescription
@@ -92,6 +140,9 @@ final class RecipeViewModel: ObservableObject {
                 switch result {
                 case .success:
                     self.loadRecipes(for: user)
+                    if self.hasLoadedFamilyRecipes {
+                        self.loadFamilyRecipes(for: user)
+                    }
                     // Leaving the detail screen reloads suggestions before the save finishes
                     self.loadSuggestedRecipes(for: user)
                     self.errorMessage = nil
@@ -129,6 +180,9 @@ final class RecipeViewModel: ObservableObject {
                 case .success:
                     self.errorMessage = nil
                     self.loadRecipes(for: user)
+                    if self.hasLoadedFamilyRecipes {
+                        self.loadFamilyRecipes(for: user)
+                    }
                     onSuccess?()
                 case .failure(let error):
                     self.errorMessage = error.localizedDescription
@@ -140,8 +194,11 @@ final class RecipeViewModel: ObservableObject {
     func resetRecipes() {
         recipes = []
         suggestedRecipes = []
+        familyRecipes = []
+        scope = .personal
         hasLoadedRecipes = false
         hasLoadedSuggestedRecipes = false
+        hasLoadedFamilyRecipes = false
         isGenerating = false
         isSavingFeedback = false
         isSavingRecipe = false

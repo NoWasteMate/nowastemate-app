@@ -80,7 +80,7 @@ struct DietaryRestrictionsView: View {
                             }.foregroundStyle(Color.baseText)
                                 .frame(maxWidth: .infinity)
                                 .padding(8)
-                                .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                                .glassEffect(.regular, in: .rect(cornerRadius: 12))
                         }
                         
                     }

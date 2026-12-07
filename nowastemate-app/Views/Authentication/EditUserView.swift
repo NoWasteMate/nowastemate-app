@@ -67,7 +67,7 @@ struct EditUserView: View {
                         TextField("", text: $firstName)
                             .foregroundStyle(Color.baseText)
                             .padding(10)
-                            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                            .glassEffect(.regular, in: .rect(cornerRadius: 12))
                         
                         Text("Last Name")
                             .font(.headline)
@@ -76,7 +76,7 @@ struct EditUserView: View {
                         TextField("", text: $lastName)
                             .foregroundStyle(Color.baseText)
                             .padding(10)
-                            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                            .glassEffect(.regular, in: .rect(cornerRadius: 12))
                         
                         Text("Dietary Restrictions?")
                             .font(.headline)
@@ -106,7 +106,7 @@ struct EditUserView: View {
                         }
                         .foregroundStyle(Color.baseText)
                         .padding(10)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                        .glassEffect(.regular, in: .rect(cornerRadius: 12))
                         .tint(Color.baseText)
                         
                         Text("Email")
@@ -118,7 +118,7 @@ struct EditUserView: View {
                             .textInputAutocapitalization(.never)
                             .foregroundStyle(Color.baseText)
                             .padding(10)
-                            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                            .glassEffect(.regular, in: .rect(cornerRadius: 12))
                         //https://stackoverflow.com/questions/63332391/set-picker-starting-with-two-digit-numbers-from-00-swiftui
                         //https://wesleydegroot.nl/blog/swiftui-picker
                         //https://developer.apple.com/documentation/swiftui/view/tint(_:)-23xyq
@@ -161,7 +161,7 @@ struct EditUserView: View {
                             }.foregroundStyle(Color.baseText)
                                 .frame(maxWidth: .infinity)
                                 .padding(10)
-                                .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                                .glassEffect(.regular, in: .rect(cornerRadius: 12))
                             
                         }.foregroundStyle(Color.baseText)
                         

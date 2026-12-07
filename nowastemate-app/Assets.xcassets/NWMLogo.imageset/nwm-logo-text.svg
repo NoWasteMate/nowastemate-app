@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="130 314 777 395" width="777" height="395">
+<defs>
+  <linearGradient id="nDiag" gradientUnits="userSpaceOnUse" x1="208" y1="338" x2="352" y2="685"><stop offset="0" stop-color="#a46f52"/><stop offset="1" stop-color="#ecd8bb"/></linearGradient>
+  <linearGradient id="wMid" gradientUnits="userSpaceOnUse" x1="0" y1="338" x2="0" y2="685"><stop offset="0" stop-color="#c2d6c5"/><stop offset="1" stop-color="#3e4f44"/></linearGradient>
+</defs>
+<g id="mark">
+  <path fill="url(#nDiag)" d="M190 338H212Q291 447 352 570H360V685H350Q272 529 208 432H190Z"/>
+  <rect fill="#9f684b" x="154" y="338" width="58" height="347"/>
+  <rect fill="#eedbbe" x="348" y="338" width="58" height="347"/>
+  <path fill="url(#wMid)" d="M580 685H608L676 428L741 685H771V605L704 338H648L580 605Z"/>
+  <path fill="#c2d6c5" d="M468 338H535Q567 500 580 605V685H545Z"/>
+  <path fill="#3e4f44" d="M883 338H820Q788 490 771 605V685H806Z"/>
+</g>
+</svg>

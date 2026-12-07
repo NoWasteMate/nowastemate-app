@@ -34,7 +34,7 @@ struct HomeView: View {
     }
 
     private var scoreText: String {
-        guard let score = userScore?.score else { return "—" }
+        guard let score = userScore?.score else { return "-" }
         return "\(score)"
     }
 
@@ -165,23 +165,31 @@ struct HomeView: View {
     private var wasteScoreCircle: some View {
         VStack {
             // No summary and no error yet means the first load hasn't returned
-            if userScore == nil && analyticsVM.scoreErrorMessage == nil {
-                ProgressView()
-            } else {
+            let isLoadingScore = userScore == nil && analyticsVM.scoreErrorMessage == nil
+
+            if let score = userScore?.score {
+                // Rolls the digits when the score updates
+                // https://developer.apple.com/documentation/swiftui/contenttransition/numerictext(value:)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(scoreText)
+                    Text("\(score)")
                         .font(.system(size: 64, weight: .bold))
-                    if userScore?.score != nil {
-                        Text("pts")
-                            .font(.title3)
-                    }
+                        .contentTransition(.numericText(value: Double(score)))
+                    Text("pts")
+                        .font(.title3)
                 }
+            } else {
+                Text(scoreText)
+                    .font(.system(size: 64, weight: .bold))
+            }
+
+            if !isLoadingScore {
                 Text(scoreCaption)
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
             }
         }
+        .animation(.smooth(duration: 0.8), value: userScore?.score)
         .frame(width: scoreCircleSize, height: scoreCircleSize)
         .background(
             LinearGradient(colors: [scoreTint.opacity(0.6), Color("HomeViewGradientSecondary").opacity(0)], startPoint: .topLeading, endPoint: .bottomTrailing),

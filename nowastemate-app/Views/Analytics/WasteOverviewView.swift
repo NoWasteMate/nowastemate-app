@@ -245,11 +245,13 @@ struct WasteOverviewView: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(scoreText)
                     .font(.system(size: 64, weight: .bold))
+                    .contentTransition(.numericText(value: Double(shownScore?.score ?? 0)))
                 if shownScore?.score != nil {
                     Text("pts")
                         .font(.title3)
                 }
             }
+            .animation(.smooth(duration: 0.8), value: shownScore?.score)
 
             if let productsNeeded = shownScore?.productsNeeded, productsNeeded > 0 {
                 Text(productsNeededText)

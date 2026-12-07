@@ -11,20 +11,13 @@ struct MeshBackground: View {
     var palette: MeshPalette
 
     var body: some View {
-        // Slow drifting Apple Music style background
-        // https://nilcoalescing.com/blog/MeshGradientsInSwiftUI/
-        TimelineView(.animation) { timeline in
-            let time = timeline.date.timeIntervalSince1970
-            let driftX = Float(sin(time * 0.5)) * 0.22
-            let driftY = Float(cos(time * 0.4)) * 0.22
-
-            // https://www.createwithswift.com/creating-a-mesh-gradient-in-swiftui/
-            MeshGradient(width: 3, height: 3, points: [
-                [0, 0], [0.5 + driftX, 0], [1, 0],
-                [0, 0.5 + driftY], [0.5 + driftX, 0.5 + driftY], [1, 0.5 - driftY],
-                [0, 1], [0.5 - driftX, 1], [1, 1]
-            ], colors: palette.colors)
-        }
+        // Static mesh since a moving one on every tab made switching tabs lag
+        // https://www.createwithswift.com/creating-a-mesh-gradient-in-swiftui/
+        MeshGradient(width: 3, height: 3, points: [
+            [0, 0], [0.5, 0], [1, 0],
+            [0, 0.5], [0.5, 0.5], [1, 0.5],
+            [0, 1], [0.5, 1], [1, 1]
+        ], colors: palette.colors)
     }
 }
 

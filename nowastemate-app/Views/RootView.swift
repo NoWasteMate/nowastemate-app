@@ -25,6 +25,13 @@ struct RootView: View {
     @Environment(\.scenePhase) var scenePhase
 
     @State private var selectedTab: RootTab = .home
+    @State private var showsSplash = true
+
+    // Name, score and Likely to Waste all filled in so Home doesn't show spinners
+    private var isHomeReady: Bool {
+        let hasScore = analyticsVM.wasteScore != nil || analyticsVM.scoreErrorMessage != nil
+        return authVM.userInfo != nil && productVM.hasLoadedProducts && hasScore
+    }
     
     
     var body: some View {
@@ -99,12 +106,33 @@ struct RootView: View {
                     }
                 }
             }
+            .overlay {
+                if showsSplash {
+                    LaunchSplashView()
+                        .transition(.opacity)
+                }
+            }
+            .onChange(of: isHomeReady, initial: true) { _, isReady in
+                if isReady {
+                    withAnimation {
+                        showsSplash = false
+                    }
+                }
+            }
+            // Gives up after 3 seconds so a slow or failed load falls back to Home's loading states
+            .task {
+                try? await Task.sleep(for: .seconds(3))
+                withAnimation {
+                    showsSplash = false
+                }
+            }
         } else {
             NavigationStack {
                 LogInView()
                     .environmentObject(authVM)
             }
             .onAppear {
+                showsSplash = true
                 productVM.resetProducts()
                 recipeVM.resetRecipes()
                 analyticsVM.resetAnalytics()

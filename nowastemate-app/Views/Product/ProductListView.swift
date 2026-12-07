@@ -114,10 +114,10 @@ struct ProductListView: View {
                
                             
                 VStack{
-                    //Grocery List
+                    //My Inventory
                     HStack {
-                        Text("Grocery List")
-                            .font(.largeTitle).bold()
+                        Text("My Inventory")
+                            .font(.system(.largeTitle, design: .serif, weight: .bold))
                             .foregroundColor(.primary)
                         
                         Spacer()
@@ -201,8 +201,8 @@ struct ProductListView: View {
                     LinearGradient(
                         stops: [
                             .init(color: Color("MeshBackground").opacity(0), location: 0),
-                            .init(color: Color("MeshBackground").opacity(0.92), location: 0.45),
-                            .init(color: Color("MeshBackground"), location: 1)
+                            .init(color: Color("MeshBackground").opacity(0.7), location: 0.5),
+                            .init(color: Color("MeshBackground").opacity(0.9), location: 1)
                         ],
                         startPoint: .top,
                         endPoint: .bottom
@@ -416,7 +416,7 @@ struct ProductListView: View {
                     .font(.caption.weight(.semibold))
             }
             .frame(width: GenerateRecipeButton.size, height: GenerateRecipeButton.size)
-            .glassEffect(.regular.tint(Color("ProductGlowFaded")).interactive(), in: .circle)
+            .glassEffect(.regular.tint(Color("ProductGlow").opacity(0.6)).interactive(), in: .circle)
         }
         .buttonStyle(.plain)
     }
@@ -440,7 +440,7 @@ struct ProductListView: View {
             }
             .frame(width: GenerateRecipeButton.size, height: GenerateRecipeButton.size)
             // Deeper green from the mesh so the glass stays dark instead of milky
-            .glassEffect(.regular.tint(Color("ProductGlowFaded")).interactive(), in: .circle)
+            .glassEffect(.regular.tint(Color("ProductGlow").opacity(0.6)).interactive(), in: .circle)
         }
         .buttonStyle(.plain)
     }
@@ -458,7 +458,7 @@ struct ProductListView: View {
             }
             .frame(width: GenerateRecipeButton.size, height: GenerateRecipeButton.size)
             // Deeper green from the mesh so the glass stays dark instead of milky
-            .glassEffect(.regular.tint(Color("ProductGlowFaded")).interactive(), in: .circle)
+            .glassEffect(.regular.tint(Color("ProductGlow").opacity(0.6)).interactive(), in: .circle)
         }
         .buttonStyle(.plain)
     }
@@ -605,14 +605,12 @@ struct ProductRowView: View {
                     .foregroundColor(Color("ProductRowText"))
                     .lineLimit(1)
                 
-                HStack(spacing: 8) {
-                    
-                    ExpiryLabel(product: product)
-                    
-                    DatePill(product: product)
-                        .lineLimit(1)
-                        .fixedSize()
-                }
+                ExpiryLabel(product: product)
+
+                // Own line under the status so the pills line up row to row
+                DatePill(product: product)
+                    .lineLimit(1)
+                    .fixedSize()
                 
                 if let ownerLabel {
                     OwnerBadge(name: ownerLabel, color: ownerColor)

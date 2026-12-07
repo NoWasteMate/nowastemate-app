@@ -11,6 +11,7 @@ struct RecipeListView: View {
     
     @State private var searchText = ""
     @State private var showGenerateSheet = false
+
     @EnvironmentObject var recipeVM: RecipeViewModel
     @EnvironmentObject var productVM: ProductViewModel
     @EnvironmentObject var authVM: AuthViewModel
@@ -79,7 +80,25 @@ struct RecipeListView: View {
                         GenerateRecipeButton(isLoading: recipeVM.isGenerating, searchText: searchQuery) { showGenerateSheet = true }
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .padding(.horizontal, 24)
+                        .padding(.top, 44)
                         .padding(.bottom, 24)
+                        .background {
+                            LinearGradient(
+                                stops: [
+                                    .init(color: Color("MeshBackground").opacity(0), location: 0),
+                                    .init(color: Color("MeshBackground").opacity(0.92), location: 0.45),
+                                    .init(color: Color("MeshBackground"), location: 1)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                            // https://www.hackingwithswift.com/quick-start/swiftui/how-to-mask-one-view-with-another
+                            .mask {
+                                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                            }
+                            .ignoresSafeArea(edges: .bottom)
+                            .allowsHitTesting(false)
+                        }
                     }
                 }
             }

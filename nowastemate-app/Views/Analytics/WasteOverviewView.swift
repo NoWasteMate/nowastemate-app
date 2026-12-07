@@ -110,7 +110,22 @@ struct WasteOverviewView: View {
                         familyToggleButton
                     }
                     .padding(.horizontal, 24)
+                    .padding(.top, 44)
                     .padding(.bottom, 24)
+                    .background {
+                        // Same fade as Inventory since the buttons sit on both sides
+                        LinearGradient(
+                            stops: [
+                                .init(color: Color("MeshBackground").opacity(0), location: 0),
+                                .init(color: Color("MeshBackground").opacity(0.92), location: 0.45),
+                                .init(color: Color("MeshBackground"), location: 1)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .ignoresSafeArea(edges: .bottom)
+                        .allowsHitTesting(false)
+                    }
                 }
             }
         }

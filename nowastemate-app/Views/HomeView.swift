@@ -73,11 +73,11 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         if (authVM.userInfo?.firstName != nil){
                             Text("Hello, \(authVM.userInfo?.firstName ?? "")!" )
-                                .font(.title)
+                                .font(.system(.title, design: .serif))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         } else {
                             Text("Hello!" )
-                                .font(.title)
+                                .font(.system(.title, design: .serif))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
 

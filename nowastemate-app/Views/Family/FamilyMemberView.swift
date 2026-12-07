@@ -41,16 +41,17 @@ struct FamilyMemberView: View {
             MeshBackground(palette: .family)
                 .ignoresSafeArea()
             
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 
                 HStack {
-                    Text("Family Members")
+                    Text("My Family")
                         .font(.largeTitle).bold()
                         .fontDesign(.serif)
                         .foregroundColor(Color.baseText)
                     
                     Spacer()
-                    
+                }
+                .overlay(alignment: .trailing) {
                     NavigationLink {
                         LeaderboardView()
                             .navigationTitle("Family Leaderboard")
@@ -64,8 +65,8 @@ struct FamilyMemberView: View {
                             .frame(width: 48, height: 48)
                             .glassEffect(.regular.interactive(), in: .circle)
                     }
-                    
-                }.padding(.bottom, 20)
+                }
+                .padding(.bottom, 16)
                                     
                     VStack (alignment: .leading, spacing: 15) {
                         
@@ -118,26 +119,25 @@ struct FamilyMemberView: View {
                                         //https://sarunw.com/posts/swiftui-list-with-foreach/
                                         //https://www.hackingwithswift.com/books/ios-swiftui/why-does-self-work-for-foreach
                                         ForEach(familyVM.familyMembers!, id: \.self) { item in
-                                            HStack {
-                                                Button("\(item.firstName ?? "") \(item.lastName ?? "")"){
-                                                    clickedMember = item
-                                                    manageFamilyAlert = true
+                                            Button {
+                                                clickedMember = item
+                                                manageFamilyAlert = true
+                                            } label: {
+                                                HStack {
+                                                    Text("\(item.firstName ?? "") \(item.lastName ?? "")")
+                                                    if item.member == familyVM.family?.ownerId {
+                                                        Image(systemName: "star")
+                                                            .resizable()
+                                                            .scaledToFit()
+                                                            .frame(width: 12, height: 12)
+                                                            .foregroundStyle(Color.baseText)
+                                                    }
                                                 }
-                                                if item.member == familyVM.family?.ownerId {
-                                                    Image(systemName: "star")
-                                                        .resizable()
-                                                        .scaledToFit()
-                                                        .frame(width: 12, height: 12)
-                                                        .foregroundStyle(Color.baseText)
-                                                }
+                                                .foregroundColor(Color.baseText).bold()
+                                                .frame(maxWidth: .infinity, alignment: .leading)
+                                                .padding()
+                                                .background(Color("ProductRowBackground"), in: .rect(cornerRadius: 12))
                                             }
-                                            .foregroundColor(Color.baseText).bold()
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                            .padding()
-                                            .cornerRadius(12)
-                                            
-                                            .glassEffect(.clear.interactive().tint(Color("CardColor")), in:.rect(cornerRadius: 12))
-                                            .padding(.horizontal, 12)
                                             .disabled(!familyVM.isOwner || familyVM.currentUser?.uid == item.member )
                                         }
                                         .alert("Manage Family", isPresented: $manageFamilyAlert, actions: {
@@ -235,8 +235,7 @@ struct FamilyMemberView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
                         .glassEffect(.regular, in: .rect(cornerRadius: 24))
-                        .padding(.horizontal, 10)
-                        .frame(height: UIScreen.main.bounds.height * 0.4)                             //https://stackoverflow.com/questions/61160039/swiftui-trying-to-keep-the-fullscreen-size-of-a-view-in-a-scrollview
+                        //https://stackoverflow.com/questions/61160039/swiftui-trying-to-keep-the-fullscreen-size-of-a-view-in-a-scrollview
                         
                         
                         VStack {

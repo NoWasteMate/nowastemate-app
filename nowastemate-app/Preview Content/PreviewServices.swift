@@ -16,6 +16,10 @@ struct PreviewRecipeService: RecipeServiceProtocol {
         completionHandler(.success(Recipe.previewSamples))
     }
 
+    func getFamilyRecipes(user: User, completionHandler: @escaping (Result<[Recipe], Error>) -> Void) {
+        completionHandler(.success(Recipe.familyPreviewSamples))
+    }
+
     func generateRecipe(user: User, request: GenerateRecipeRequest, completionHandler: @escaping (Result<Void, Error>) -> Void) {
         completionHandler(.success(()))
     }

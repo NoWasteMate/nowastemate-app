@@ -83,6 +83,10 @@ struct RecipeListView: View {
                                 Button {
                                     if familyVM.hasFamily {
                                         recipeVM.scope = .family
+                                        // Load the family list the first time Family is picked
+                                        if !recipeVM.hasLoadedFamilyRecipes, let user = authVM.user {
+                                            recipeVM.loadFamilyRecipes(for: user)
+                                        }
                                     } else {
                                         showJoinFamilyPrompt = true
                                     }
@@ -142,6 +146,9 @@ struct RecipeListView: View {
                 productVM.loadProducts(for: user)
                 recipeVM.loadRecipes(for: user)
                 recipeVM.loadSuggestedRecipes(for: user)
+                if recipeVM.hasLoadedFamilyRecipes {
+                    recipeVM.loadFamilyRecipes(for: user)
+                }
             }
         }
     }
@@ -381,6 +388,9 @@ struct ListGlassCard: View {
                     }
                 }
                 .clipped()
+                // clipped only crops drawing, so scaledToFill photos still stole taps from the chips above
+                // https://oleb.net/2022/clipped-hit-testing/
+                .contentShape(.rect)
 
             VStack(alignment: .leading, spacing: 8) {
                 // Keeps two lines of room so short names don't make shorter cards
@@ -439,6 +449,7 @@ struct ListGlassCard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .clipShape(.rect(cornerRadius: 24))
         .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .contentShape(.rect(cornerRadius: 24))
     }
 
     private func icon(for category: RecipeCategory?) -> String {
@@ -485,6 +496,7 @@ struct SuggestedRecipeCard: View {
             }
             .clipShape(.rect(cornerRadius: 24))
             .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
+            .contentShape(.rect(cornerRadius: 24))
     }
 
     private var cardText: some View {

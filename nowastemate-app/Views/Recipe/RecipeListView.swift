@@ -145,6 +145,12 @@ struct RecipeListView: View {
                 FamilyView()
             }
         }
+        // Clears the search once a recipe starts generating so the new one shows up in the full list
+        .onChange(of: recipeVM.isGenerating) {
+            if recipeVM.isGenerating {
+                searchText = ""
+            }
+        }
         // Leaving the family drops back to your own recipes
         .onChange(of: familyVM.hasFamily) {
             if !familyVM.hasFamily {

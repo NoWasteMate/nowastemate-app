@@ -100,6 +100,14 @@ struct RecipeDetailView: View {
                                 // https://www.hackingwithswift.com/quick-start/swiftui/how-to-format-text-inside-text-views
                                 Text(tagNames, format: .list(type: .and))
                                     .foregroundStyle(.secondary)
+                                // Tags come from our openrouter model so they can be wrong
+                                // Same info icon as the storage guidance note
+                                HStack(spacing: 8) {
+                                    Image(systemName: "info.circle")
+                                    Text("This recipe might not fully adhere to your dietary restrictions. Always check the ingredients before cooking.")
+                                }
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
                             }
                         }
 
